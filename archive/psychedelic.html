@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#19072f">
+<title>PSYCHEDELIC — 3D PARKOUR</title>
+<style>
+:root{--ink:#f7eaff;--paper:#170b2b;--blue:#44f2e6;--gold:#ffed55;--line:#ff74e755}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#160726;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}canvas{position:fixed;inset:0;z-index:0;display:block;width:100%;height:100%;outline:0}
+#hud{position:fixed;z-index:2;inset:0;pointer-events:none;padding:18px;display:flex;justify-content:space-between;align-items:flex-start}
+.brand{font-size:12px;letter-spacing:.18em;font-weight:1000;color:#183750;text-shadow:0 1px 0 #fff8}.brand span{color:#e45e73}.tag{font:9px ui-monospace,monospace;letter-spacing:.16em;color:#28516b;margin-top:5px}
+.stats{display:flex;gap:8px}.stat{min-width:82px;padding:9px 12px;border:1px solid #fff9;background:#21103be8;backdrop-filter:blur(10px);border-radius:9px;box-shadow:0 5px 18px #38759a1c}.stat label{display:block;font:8px ui-monospace,monospace;letter-spacing:.13em;color:#58788d}.stat b{display:block;margin-top:4px;font:900 16px ui-monospace,monospace;color:#fff0ff}.stat b small{font-size:9px;color:#62869d}
+#hint{z-index:2;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:9px 14px;border:1px solid #ffffffaa;background:#241044e8;backdrop-filter:blur(9px);border-radius:8px;font:9px ui-monospace,monospace;letter-spacing:.06em;color:#f3dfff;white-space:nowrap;pointer-events:none}
+#hint strong{color:#d34e69}
+#crosshair{z-index:2;position:fixed;left:50%;top:50%;width:7px;height:7px;margin:-3px;border:1px solid #65fff3;box-shadow:0 0 8px #ff4de9;transform:rotate(45deg);opacity:.8;pointer-events:none}
+#toast{z-index:30;position:fixed;left:50%;top:76px;transform:translate(-50%,-8px);opacity:0;transition:.22s;padding:9px 14px;border:1px solid #fff;background:#260f45ef;border-radius:7px;font:10px ui-monospace,monospace;letter-spacing:.1em;color:#f9e9ff;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#flowWrap{position:fixed;left:18px;bottom:64px;width:140px;height:5px;border-radius:8px;background:#fff8;overflow:hidden;pointer-events:none}
+#flow{height:100%;width:0;background:linear-gradient(90deg,#ff3fd0,#45f6ff,#f8ef42);box-shadow:0 0 14px #e64dff;transition:width .08s}
+.overlay{position:fixed;inset:0;z-index:20;pointer-events:auto;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 15% 15%,#52207eea,#18072ff2 56%,#080311fa);backdrop-filter:blur(8px)}
+.overlay.hidden{display:none}
+.card{width:min(620px,100%);padding:clamp(22px,5vw,40px);border:1px solid #fff;background:linear-gradient(145deg,#32125aef,#160a2bed);border:1px solid #fa72ff88;border-radius:16px;box-shadow:0 24px 90px #22577b35}
+.eyebrow{font:900 9px ui-monospace,monospace;letter-spacing:.22em;color:#4df6e5}
+h1{margin:17px 0 10px;font-size:clamp(42px,10vw,76px);line-height:.82;letter-spacing:-.09em;color:#fff0ff}
+h1 span{color:#df5b72}
+.card p{max-width:490px;font-size:13px;line-height:1.7;color:#cfb8e8}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:21px 0}
+.control{border:1px solid #9146c7;background:#250e43;padding:10px;border-radius:8px}
+.control b{display:block;font:900 10px ui-monospace,monospace;color:#f6dbff;margin-bottom:4px}.control small{font-size:9px;color:#bc9bd9;line-height:1.5}
+.actions{display:flex;gap:9px}
+button{position:relative;z-index:21;pointer-events:auto;touch-action:manipulation;border:1px solid #8e5cc2;background:#281246;color:#f6eaff;padding:13px 16px;border-radius:8px;font:900 10px ui-monospace,monospace;letter-spacing:.1em;cursor:pointer}
+button.primary{background:linear-gradient(100deg,#f23fc8,#743cff);color:white;border-color:#f06bff;box-shadow:0 0 20px #e73cff69}
+button:hover{filter:brightness(1.04);transform:translateY(-1px)}
+.actions button{flex:1}
+#endTitle{font-size:42px;letter-spacing:-.07em;margin:10px 0;color:#193851}
+#endStats{font:11px ui-monospace,monospace;color:#55f6e5;margin:18px 0 22px}
+
+.level-card{width:min(940px,100%);max-height:94vh;overflow:auto}
+.level-card h1{font-size:clamp(48px,8vw,82px);letter-spacing:-.095em;background:linear-gradient(90deg,#ff4bd8,#8b66ff,#4cf5ed,#ffef55);background-clip:text;-webkit-background-clip:text;color:transparent;text-shadow:0 0 28px #d64cff55}.level-card h1 span{color:inherit}.level-card .eyebrow{color:#5ff6e6}
+.level-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:20px 0 14px}
+.level-tile{min-height:90px;padding:11px 9px;text-align:left;display:flex;flex-direction:column;gap:5px;border:1px solid #8454bd;background:linear-gradient(145deg,#3a155d,#1b0c32);color:#f8eaff;border-radius:10px;box-shadow:inset 0 0 18px #a43aff1c;letter-spacing:.02em}
+.level-tile b{font:900 19px ui-monospace,monospace;color:#54f6eb}.level-tile strong{font:900 9px ui-monospace,monospace;letter-spacing:.06em}.level-tile small{font:9px ui-monospace,monospace;color:#bd9bdc}.level-tile em{margin-top:auto;font:8px ui-monospace,monospace;color:#ff65d8;font-style:normal;letter-spacing:.14em}
+.level-tile.tutorial{border-color:#5bfff0;box-shadow:0 0 18px #38ffea35,inset 0 0 20px #38ffea20}.level-tile:hover{border-color:#fff36b;box-shadow:0 0 18px #f94cff50;filter:brightness(1.2)}button:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.5)}
+@media(max-width:760px){.level-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.level-card{padding:18px;max-height:96vh}.level-tile{min-height:73px}.level-card .controls{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){#hud{padding:10px}.stat{min-width:58px;padding:7px}.stat label{font-size:7px}.stat b{font-size:12px}.brand{font-size:9px}.tag{font-size:7px}#hint{bottom:9px;font-size:7px}#flowWrap{bottom:42px}.controls{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div id="hud">
+ <div><div class="brand">PSYCHEDELIC</div><div class="tag" id="levelName">TUTORIAL // FIND YOUR FLOW</div></div>
+ <div class="stats"><div class="stat"><label>LEVEL</label><b id="level">01 <small>/ 10</small></b></div><div class="stat"><label>TIME</label><b id="time">0:00</b></div><div class="stat"><label>BEST</label><b id="best">—</b></div></div>
+</div>
+<div id="flowWrap"><div id="flow"></div></div><div id="crosshair"></div>
+<div id="hint"><strong>WASD</strong> MOVE &nbsp; <strong>MOUSE</strong> LOOK &nbsp; <strong>SPACE</strong> JUMP &nbsp; <strong>SHIFT</strong> SPRINT &nbsp; <strong>R</strong> RESTART</div><div id="toast"></div>
+<div class="overlay" id="intro"><div class="card level-card">
+ <div class="eyebrow">TEN WORLDS // ONE MOVEMENT SYSTEM</div><h1>PSYCHE<span>DELIC</span></h1>
+ <p>Choose a course. Learn the movement in the tutorial, then take on nine increasingly strange parkour runs through neon worlds, shifting platforms, wall-runs, and impossible-looking skies.</p>
+ <div class="level-grid">
+  <button class="level-tile tutorial primary" id="level1"><b>01</b><strong>TUTORIAL</strong><small>Learn the moves</small></button>
+  <button class="level-tile" id="level2"><b>02</b><strong>CHROMA CIRCUIT</strong><small>Neon first steps</small></button><button class="level-tile" id="level3"><b>03</b><strong>PRISM ASCENT</strong><small>High-altitude flow</small></button>
+  <button class="level-tile" id="level4"><b>04</b><strong>VIOLET VOID</strong><small>Wall-run gauntlet</small></button><button class="level-tile" id="level5"><b>05</b><strong>ACID GARDEN</strong><small>Moving platforms</small></button>
+  <button class="level-tile" id="level6"><b>06</b><strong>LASER LAGOON</strong><small>Long jumps</small></button><button class="level-tile" id="level7"><b>07</b><strong>FRACTAL FIELDS</strong><small>Precision route</small></button>
+  <button class="level-tile" id="level8"><b>08</b><strong>NEON MAZE</strong><small>Keep your line</small></button><button class="level-tile" id="level9"><b>09</b><strong>STATIC STORM</strong><small>Fast and tricky</small></button>
+  <button class="level-tile" id="level10"><b>10</b><strong>THE AFTERGLOW</strong><small>Final course</small></button>
+ </div>
+ <div class="controls"><div class="control"><b>W A S D / ARROWS</b><small>Move</small></div><div class="control"><b>MOUSE</b><small>Look around</small></div><div class="control"><b>SPACE</b><small>Jump / double-jump / wall-jump</small></div><div class="control"><b>SHIFT</b><small>Sprint</small></div><div class="control"><b>WALL RUN</b><small>Jump beside a neon wall and keep moving along it</small></div><div class="control"><b>ESC / R</b><small>Pause / restart level</small></div></div>
+ <div class="actions"><button id="how">MOVEMENT TIPS</button></div>
+</div></div>
+<div class="overlay hidden" id="pause"><div class="card"><div class="eyebrow">YOUR RUN IS STILL HERE</div><h1>PAUSED<span>.</span></h1><p>Take a second, then get back into the flow.</p><div class="actions"><button class="primary" id="resume">RESUME</button><button id="restartPause">RESTART LEVEL</button><button id="levelMenu">LEVEL SELECT</button></div></div></div>
+<div class="overlay hidden" id="finish"><div class="card"><div class="eyebrow">COURSE COMPLETE</div><h2 id="endTitle">LEVEL CLEARED</h2><p>You made it through the course. Pick the next one when you're ready.</p><div id="endStats"></div><div class="actions"><button class="primary" id="nextLevel">NEXT LEVEL</button><button id="again">REPLAY</button><button id="menu">LEVEL SELECT</button></div></div></div>
+<script>
+(() => {
+  const handlers = Object.create(null);
+  const pending = [];
+  let ready = false;
+  let failed = false;
+  const intro = () => document.getElementById("intro");
+  const toast = (message) => {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add("show");
+    setTimeout(() => el.classList.remove("show"), 2200);
+  };
+  const fallback = {
+    start: () => { if (failed) { toast("Reloading the 3D engine…"); window.location.reload(); return; } pending.push("start"); toast("Loading the 3D world…"); },
+    how: () => toast("Keep your speed · jump late · jump away from the wall while beside it"),
+    resume: () => { document.getElementById("pause").classList.add("hidden"); },
+    restartPause: () => { document.getElementById("pause").classList.add("hidden"); intro().classList.remove("hidden"); },
+    again: () => { document.getElementById("finish").classList.add("hidden"); intro().classList.remove("hidden"); },
+    menu: () => { document.getElementById("finish").classList.add("hidden"); intro().classList.remove("hidden"); }
+  };
+  window.PsychedelicUI = {
+    bind(map) {
+      Object.assign(handlers, map);
+      ready = true;
+      failed = false;
+      while (pending.length) {
+        const name = pending.shift();
+        if (handlers[name]) handlers[name]();
+      }
+    },
+    fail(message) {
+      ready = false;
+      failed = true;
+      pending.length = 0;
+      document.querySelectorAll("button").forEach(button => button.disabled = false);
+      const p = intro()?.querySelector("p");
+      if (p) p.textContent = message || "The 3D engine could not start. Refresh the page and try again.";
+      const start = document.getElementById("start");
+      if (start) start.textContent = "RETRY";
+      toast("3D ENGINE DID NOT START");
+    }
+  };
+  document.addEventListener("click", event => {
+    const button = event.target.closest("button[id]");
+    if (!button) return;
+    const name = button.id;
+    if (handlers[name]) {
+      event.preventDefault();
+      handlers[name]();
+      return;
+    }
+    if (name in fallback) {
+      event.preventDefault();
+      fallback[name]();
+    }
+  }, true);
+  window.addEventListener("error", event => {
+    if (event.message) window.PsychedelicUI.fail("The game hit a loading error. Refresh the page to retry. " + event.message.slice(0, 110));
+  });
+  window.addEventListener("unhandledrejection", event => {
+    window.PsychedelicUI.fail("The game could not load its 3D engine. Refresh the page to retry.");
+  });
+})();
+</script>
+<script type="module">
+let THREE;
+try {
+  THREE = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
+} catch (firstError) {
+  try {
+    THREE = await import("https://unpkg.com/three@0.160.0/build/three.module.js");
+  } catch (secondError) {
+    window.PsychedelicUI?.fail("Could not load the 3D engine from either backup source. Check your connection and refresh.");
+    throw secondError;
+  }
+}
+
+const $=id=>document.getElementById(id);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x18082b);
+scene.fog=new THREE.FogExp2(0x28104a,0.0022);
+const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,0.08,260);
+camera.rotation.order="YXZ";
+let renderer;
+try {
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+} catch (error) {
+ window.PsychedelicUI?.fail("Your browser could not create a WebGL 3D view. Try enabling hardware acceleration, then reload.");
+ throw error;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.12;
+document.body.insertBefore(renderer.domElement,document.body.firstChild);
+
+scene.add(new THREE.HemisphereLight(0xffc8ff,0x38204f,2.1));
+const sun=new THREE.DirectionalLight(0xff78d7,2.6);sun.position.set(-18,35,22);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;scene.add(sun);
+const fill=new THREE.DirectionalLight(0x55ffe7,1.8);fill.position.set(20,12,-24);scene.add(fill);
+
+const mat=(color,rough=.72,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,emissive:color,emissiveIntensity:.22});
+const mats={
+ island:[mat(0x6c36d8,.48,.16),mat(0x123fce,.42,.18),mat(0xd21aaa,.43,.12),mat(0x08a99d,.46,.16),mat(0x8fce13,.44,.12),mat(0xff4f96,.4,.16),mat(0x3bc7ee,.4,.15),mat(0x6535a8,.42,.18),mat(0xf28d18,.42,.12),mat(0x2bba75,.42,.15)],
+ top:mat(0x30115e,.42,.2),white:mat(0xf6cfff,.28,.25),gold:mat(0xffed38,.28,.25),pink:mat(0xff39be,.3,.22),
+ cloud:mat(0x583b84,.95),cloudShade:mat(0x241345,.95),dark:mat(0x1a0b35,.55,.2),mint:mat(0x35ffe0,.3,.25),
+ wall:mat(0x41f5dd,.35,.2),accent:[mat(0xff38b8,.28,.25),mat(0x44e9ff,.28,.25),mat(0xffed3b,.28,.25),mat(0x8d4cff,.28,.25),mat(0x51ff8f,.28,.25)]
+};
+const psyMaterials=[...mats.island,mats.top,mats.gold,mats.pink,mats.mint,mats.wall,...mats.accent];
+const psyDecor=[];
+const colliders=[],wallRuns=[],moving=[];
+const levelGoals=Array(10).fill(null);
+const levelSpawns=[
+ {x:-8,y:.04,z:0,yaw:-Math.PI/2},{x:237,y:21.46,z:5,yaw:-Math.PI/2},{x:430,y:39.56,z:4,yaw:-Math.PI/2},
+ {x:642,y:65.06,z:8,yaw:-Math.PI/2},{x:782,y:77.06,z:-5,yaw:-Math.PI/2},{x:922,y:89.06,z:4,yaw:-Math.PI/2},
+ {x:1062,y:101.06,z:-7,yaw:-Math.PI/2},{x:1202,y:113.06,z:5,yaw:-Math.PI/2},{x:1342,y:125.06,z:-3,yaw:-Math.PI/2},{x:1482,y:137.06,z:8,yaw:-Math.PI/2}
+];
+const levelCheckpoints=[
+ {x:125,y:9.1,z:4},{x:339,y:29.6,z:-3},{x:533,y:51.5,z:-4},
+ {x:733,y:74,z:2},{x:873,y:86,z:-11},{x:1013,y:98,z:-2},
+ {x:1153,y:110,z:-13},{x:1293,y:122,z:-1},{x:1433,y:134,z:-9},{x:1573,y:146,z:2}
+];
+let currentLevel=1,buildingLevel=1;
+const boxGeo=new THREE.BoxGeometry(1,1,1);
+function box(x,y,z,w,h,d,material,shadow=true){
+ const m=new THREE.Mesh(boxGeo,material);m.position.set(x,y,z);m.scale.set(w,h,d);m.castShadow=shadow;m.receiveShadow=true;scene.add(m);return m;
+}
+function platform(x,top,z,w,d,color,thick=0.8,kind=""){
+ const body=box(x,top-thick/2,z,w,thick,d,color||mats.island[Math.floor(Math.random()*mats.island.length)]);
+ const cap=box(x,top-.012,z,w-.12,.12,d-.12,mats.top,false);
+ colliders.push({x,z,w,d,top,mesh:body,cap,kind,baseZ:z});
+ // chunky underside ledges
+ const seam=box(x,top-thick+.07,z,w*.84,.12,d*.84,mats.dark,false);
+ colliders[colliders.length-1].seam=seam;
+ return body;
+}
+function wall(x,y,z,w,h,d,axis){
+ const mesh=box(x,y,z,w,h,d,mats.wall,false);
+ const stripe=box(x,y+h*.5-.2,z,w*.94,.12,d*.94,mats.accent[0],false);
+ wallRuns.push({mesh,x,z,w,d,minY:y-h/2,maxY:y+h/2,axis,side:axis==="x"?(z<0?-1:1):(x<0?-1:1)});
+ // stripe purely decorative, store
+ return mesh;
+}
+function cloud(x,y,z,s=1){
+ const g=new THREE.Group();g.position.set(x,y,z);
+ for(let i=0;i<5;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),i%2?mats.cloud:mats.cloudShade);m.position.set((i-2)*.72*s,Math.sin(i*2)*.18*s,Math.cos(i*2)*.25*s);m.scale.set(1.0*s,.52*s,.58*s);g.add(m)}
+ scene.add(g);return g;
+}
+function hoop(x,y,z,rot=0){
+ const torus=new THREE.Mesh(new THREE.TorusGeometry(1.65,.12,10,48),mats.gold);torus.position.set(x,y,z);torus.rotation.y=rot;torus.castShadow=true;scene.add(torus);
+ const post=box(x,y-2.1,z,.16,4.2,.16,mats.white,false);return torus;
+}
+function makeSky(){
+ // distant soft cloud banks
+ for(let i=0;i<30;i++){const x=-22+(i%10)*17,y=-3+(i%4)*5,z=(Math.floor(i/10)-1)*34-18;cloud(x,y,z,1.6+(i%3)*.45)}
+ // drifting neon orbs and tilted prism rings
+ for(let i=0;i<48;i++){
+  const x=-18+(i*13.7)%155,y=7+(i*7.13)%30,z=(i%2?1:-1)*(15+(i*9.7)%38),hue=(i*.137)%1;
+  const orb=new THREE.Mesh(new THREE.IcosahedronGeometry(.65+(i%4)*.24,1),new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(hue,.92,.58),emissive:new THREE.Color().setHSL(hue,.95,.28),emissiveIntensity:.8,roughness:.25,metalness:.18}));
+  orb.position.set(x,y,z);orb.rotation.set(i*.7,i*.39,i*.21);scene.add(orb);psyDecor.push({mesh:orb,phase:i*.7,speed:.25+(i%4)*.08});
+  if(i%3===0){const ring=new THREE.Mesh(new THREE.TorusGeometry(1.7+(i%3)*.5,.07,8,42),new THREE.MeshBasicMaterial({color:new THREE.Color().setHSL((hue+.28)%1,.95,.65)}));ring.position.set(x,y+1,z-1);ring.rotation.set(i*.3,i*.45,.5+i*.1);scene.add(ring);psyDecor.push({mesh:ring,phase:i*.4,speed:.18});}
+ }
+ // soft sun and rings
+ const sunBall=new THREE.Mesh(new THREE.SphereGeometry(6,28,20),new THREE.MeshBasicMaterial({color:0xff45cb}));sunBall.position.set(45,32,-65);scene.add(sunBall);
+}
+function buildWorld(){
+ makeSky();
+ // Floating route - deliberately varied in height and depth.
+ platform(-2,0,0,18,13,mats.island[0],1.4);
+ platform(13,1.4,-3.1,7,6,mats.island[1]);
+ platform(22,2.6,1.5,7,6,mats.island[2]);
+ platform(31,4.2,5,7,7,mats.island[3]);
+ platform(40,3.6,1.5,7,7,mats.island[0]);
+ // wall-run gap, with walls on both sides
+ wall(50,3.6,-1.75,12,8.2,.42,"x");wall(50,3.6,1.75,12,8.2,.42,"x");
+ platform(60,3.2,0,7,8,mats.island[1]);
+ platform(69,4.7,-4.3,7,6,mats.island[2]);
+ const movingMesh=platform(78,5.1,1.8,6,5,mats.island[4],.8,"moving");
+ moving.push({mesh:movingMesh,collider:colliders[colliders.length-1],base:1.8,amp:2.7,rate:1.1,phase:0});
+ platform(88,6.6,5,8,7,mats.island[3]);
+ // slalom of narrow stepping stones
+ platform(98,5.5,1,5,5,mats.island[0]);
+ platform(106,7.2,-3.4,5,5,mats.island[1]);
+ platform(114,8.7,-.4,7,7,mats.island[2]);
+ // checkpoint terrace
+ platform(125,9.1,4,13,12,mats.island[4],1.2);
+ // high jump section
+ platform(138,11.2,1.5,7,6,mats.island[3]);
+ platform(147,13.1,-3,7,6,mats.island[0]);
+ // prism ring section
+ platform(157,14.8,-.5,8,8,mats.island[1]);
+ hoop(163,17,-.5,.0);
+ platform(169,13.9,4.2,7,7,mats.island[2]);
+ platform(179,15.8,0,8,8,mats.island[3]);
+ // final ascent and finish
+ platform(190,18.3,-4,7,6,mats.island[0]);
+ platform(200,20.1,1,8,8,mats.island[1]);
+ platform(212,21.4,5,14,12,mats.island[4],1.3);
+ // final flag
+ const pole=box(217,24,5,.16,5,.16,mats.white,false);box(218,25.4,5,2.5,1.1,.12,mats.pink,false);
+ const beacon=new THREE.Mesh(new THREE.TorusGeometry(1.4,.15,12,48),mats.gold);beacon.position.set(217,24,5);scene.add(beacon);
+ goal={x:217,y:21.4,z:5,beacon};
+ levelGoals[0]=goal;
+ // simple obstacle bars over one platform, requiring a jump
+ const hurdle=box(88,7.6,5,1.0,1.4,6,mats.pink,false);hurdle.rotation.z=.12;
+ obstacles.push({mesh:hurdle,x:88,z:5,w:1.2,d:6,bottom:6.9,top:8.3});
+ // trampoline pad that launches the player
+ const pad=box(124,9.23,4,3.2,.16,3.2,mats.gold,false);pad.material=mat(0xffca66,.4);
+ springPads.push({x:124,z:4,y:9.3,w:2.2,d:2.2,cooldown:0});
+
+}
+const obstacles=[],springPads=[];
+let goal={x:217,y:21.4,z:5,beacon:null};
+let checkpoint={...levelCheckpoints[0],active:false};
+buildWorld();
+
+function buildLevelTwo(){
+ buildingLevel=2;
+ platform(242,21.4,5,14,12,mats.island[1],1.2);
+ platform(253,22.8,-1,7,7,mats.island[2]);
+ platform(263,24.1,-7,7,7,mats.island[3]);
+ wall(275,25.4,-8.8,12,8.5,.42,"x");
+ wall(275,25.4,-5.2,12,8.5,.42,"x");
+ platform(286,23.8,-7,7,8,mats.island[0]);
+ platform(296,25.4,-1,7,7,mats.island[4]);
+ const lift=platform(306,26.8,5,6,5,mats.island[2],.8,"moving");
+ moving.push({mesh:lift,collider:colliders[colliders.length-1],base:5,amp:2.5,rate:1.25,phase:1.1});
+ platform(317,28.2,9,8,7,mats.island[3]);
+ platform(328,29.1,3,8,7,mats.island[0]);
+ platform(339,29.6,-3,14,12,mats.island[4],1.2);
+ platform(352,31.4,-8,7,7,mats.island[1]);
+ platform(362,33.1,-2,7,7,mats.island[2]);
+ platform(373,34.6,5,7,7,mats.island[3]);
+ platform(384,35.2,10,8,7,mats.island[4]);
+ platform(395,36.8,4,7,7,mats.island[0]);
+ platform(407,38.0,-2,7,7,mats.island[2]);
+ platform(419,39.5,4,16,14,mats.island[4],1.3);
+ const hurdle=box(384,37.0,10,1,1.3,6,mats.pink,false);hurdle.rotation.z=.1;
+ obstacles.push({mesh:hurdle,x:384,z:10,w:1.2,d:6,bottom:36.3,top:37.8});
+ const pad=box(339,29.72,-3,3.1,.16,3.1,mats.gold,false);
+ springPads.push({x:339,z:-3,y:29.8,w:2.2,d:2.2,cooldown:0});
+ const hoop2=new THREE.Mesh(new THREE.TorusGeometry(1.65,.12,10,48),mats.gold);hoop2.position.set(390,39,4);scene.add(hoop2);
+ const beacon2=new THREE.Mesh(new THREE.TorusGeometry(1.4,.15,12,48),mats.gold);beacon2.position.set(419,43,4);scene.add(beacon2);
+ box(419,42,4,.16,5,.16,mats.white,false);box(420,43.4,4,2.5,1.1,.12,mats.pink,false);
+ levelGoals[1]={x:419,y:39.5,z:4,beacon:beacon2};
+
+}
+function buildLevelThree(){
+ buildingLevel=3;
+ platform(435,39.5,4,14,12,mats.island[0],1.2);
+ platform(447,41.0,-2,7,7,mats.island[1]);
+ platform(457,42.5,-8,7,7,mats.island[2]);
+ wall(469,44.7,-9.8,12,9,.42,"x");
+ wall(469,44.7,-6.2,12,9,.42,"x");
+ platform(480,42.6,-8,7,8,mats.island[3]);
+ platform(490,44.5,-2,7,7,mats.island[4]);
+ platform(500,45.8,4,7,7,mats.island[0]);
+ const pad3=box(500,45.92,4,3.0,.16,3.0,mats.gold,false);
+ springPads.push({x:500,z:4,y:46,w:2.1,d:2.1,cooldown:0});
+ platform(511,49.5,9,8,7,mats.island[1]);
+ platform(522,51.0,3,7,7,mats.island[2]);
+ platform(533,51.5,-4,13,11,mats.island[4],1.2);
+ platform(546,53.5,-10,7,7,mats.island[3]);
+ platform(557,55.2,-4,7,7,mats.island[0]);
+ platform(568,56.5,3,7,7,mats.island[1]);
+ platform(579,58.0,9,7,7,mats.island[2]);
+ platform(590,60.0,3,7,7,mats.island[3]);
+ platform(602,61.5,-3,7,7,mats.island[4]);
+ platform(614,63.3,3,7,7,mats.island[0]);
+ platform(627,65.0,8,16,14,mats.island[4],1.3);
+ const hurdle=box(557,56.9,-4,1,1.4,6,mats.pink,false);hurdle.rotation.z=-.12;
+ obstacles.push({mesh:hurdle,x:557,z:-4,w:1.2,d:6,bottom:56.2,top:57.8});
+ const beacon3=new THREE.Mesh(new THREE.TorusGeometry(1.45,.16,12,48),mats.gold);beacon3.position.set(627,68.8,8);scene.add(beacon3);
+ box(627,67.5,8,.16,5,.16,mats.white,false);box(628,69,8,2.5,1.1,.12,mats.pink,false);
+ levelGoals[2]={x:627,y:65,z:8,beacon:beacon3};
+
+}
+buildLevelTwo();
+buildLevelThree();
+function buildPsyLevel(level){
+ const spawn=levelSpawns[level-1],base=spawn.x+3,top=spawn.y,palette=(level-1)%mats.island.length;
+ const colors=mats.island,accent=mats.accent[(level-1)%mats.accent.length];
+ const land=(dx,dy,dz,w=7,d=7)=>{
+  const x=base+dx,y=top+dy,z=spawn.z+dz;
+  platform(x,y,z,w,d,colors[(palette+Math.floor(dx/22))%colors.length],.9);
+  const c=colliders[colliders.length-1];c.cap.material=accent;c.seam.material=mats.dark;
+ };
+ land(0,0,0,14,12);land(11,1.2,-5);land(22,2.4,-9);
+ wall(base+34,top+3.1,spawn.z-10.8,12,8,.42,"x");wall(base+34,top+3.1,spawn.z-7.2,12,8,.42,"x");
+ land(45,2.8,-9,8,8);land(56,4.1,-3);land(67,5.4,3);
+ const lift=platform(base+78,top+7.0,spawn.z+8,6,5,colors[(palette+3)%colors.length],.8,"moving");
+ const liftCol=colliders[colliders.length-1];liftCol.cap.material=mats.gold;
+ moving.push({mesh:lift,collider:liftCol,base:spawn.z+8,amp:2.6,rate:1.0+(level%3)*.12,phase:level*.8});
+ land(89,8.1,2,14,12);
+ box(base+89,top+8.22,spawn.z+2,3.1,.16,3.1,mats.gold,false);
+ springPads.push({x:base+89,z:spawn.z+2,y:top+8.3,w:2.2,d:2.2,cooldown:0});
+ land(101,9.7,-4);land(113,11.3,2,15,13);
+ const hurdle=box(base+101,top+10.3,spawn.z-4,1.0,1.3,6,accent,false);hurdle.rotation.z=level%2?.13:-.13;
+ obstacles.push({mesh:hurdle,x:base+101,z:spawn.z-4,w:1.2,d:6,bottom:top+9.6,top:top+11});
+ const hoopMesh=new THREE.Mesh(new THREE.TorusGeometry(2.0,.14,10,48),new THREE.MeshBasicMaterial({color:accent.color}));hoopMesh.position.set(base+58,top+7.5,spawn.z-1);hoopMesh.rotation.y=.35;scene.add(hoopMesh);psyDecor.push({mesh:hoopMesh,phase:level,speed:.45});
+ const beacon=new THREE.Mesh(new THREE.TorusGeometry(1.5,.16,12,48),mats.gold);beacon.position.set(base+113,top+14.3,spawn.z+2);scene.add(beacon);
+ box(base+113,top+13,spawn.z+2,.18,4,.18,mats.white,false);box(base+114,top+14.2,spawn.z+2,2.3,.9,.12,accent,false);
+ levelGoals[level-1]={x:base+113,y:top+11.3,z:spawn.z+2,beacon};
+}
+for(let level=4;level<=10;level++)buildPsyLevel(level);
+buildingLevel=1;
+
+const player={pos:new THREE.Vector3(levelSpawns[0].x,levelSpawns[0].y,levelSpawns[0].z),vel:new THREE.Vector3(),yaw:levelSpawns[0].yaw,pitch:0,grounded:false,lastGround:0,jumps:0,wall:null,wallTime:0,wallCooldown:0,wallNormal:new THREE.Vector3(),roll:0,flow:1,checkpoint:false};
+const levelNames=["Tutorial","Chroma Circuit","Prism Ascent","Violet Void","Acid Garden","Laser Lagoon","Fractal Fields","Neon Maze","Static Storm","The Afterglow"];
+const keys={};let locked=false,active=false,paused=false,finished=false,elapsed=0,best=0,toastTimer=0,fallLock=0,tutorialStep=0;
+function loadBest(){best=Number(localStorage.getItem("psychedelic-best-"+currentLevel)||0);$("best").textContent=best?formatTime(best):"—";}
+function formatTime(n){return Math.floor(n/60)+":"+String(Math.floor(n%60)).padStart(2,"0")}
+function showToast(txt){$("toast").textContent=txt;$("toast").classList.add("show");toastTimer=1.35}
+function updateHud(){
+ $("level").innerHTML=String(currentLevel).padStart(2,"0")+" <small>/ 10</small>";
+ $("levelName").textContent=levelNames[currentLevel-1].toUpperCase()+" // PSYCHEDELIC PARKOUR";
+ $("time").textContent=formatTime(elapsed);
+ $("flow").style.width=Math.min(100,Math.max(0,(player.vel.length()/15)*100))+"%";
+}
+function resetPlayer(toCheckpoint=false){
+ const p=player;
+ const spawn=levelSpawns[currentLevel-1];
+ if(toCheckpoint||checkpoint.active){p.pos.set(checkpoint.x-3,checkpoint.y+.06,checkpoint.z);showToast("CHECKPOINT! BACK IN THE RUN");}
+ else {p.pos.set(spawn.x,spawn.y,spawn.z);showToast("BACK TO THE START");}
+ p.yaw=spawn.yaw;p.pitch=0;p.vel.set(0,0,0);p.grounded=false;p.jumps=0;p.wall=null;p.wallTime=0;p.wallCooldown=.25;p.roll=0;fallLock=.4;
+}
+function startLevel(level){
+ currentLevel=Math.max(1,Math.min(10,Number(level)||1));goal=levelGoals[currentLevel-1];checkpoint={...levelCheckpoints[currentLevel-1],active:false};
+ elapsed=0;finished=false;active=true;paused=false;tutorialStep=0;resetPlayer(false);camera.position.set(player.pos.x,player.pos.y+1.65,player.pos.z);
+ $("intro").classList.add("hidden");$("finish").classList.add("hidden");$("pause").classList.add("hidden");loadBest();updateHud();
+ showToast(currentLevel===1?"TUTORIAL — LEARN THE MOVEMENT":"LEVEL "+String(currentLevel).padStart(2,"0")+" — "+levelNames[currentLevel-1].toUpperCase());requestLock();renderer.domElement.focus();
+}
+function requestLock(){renderer.domElement.requestPointerLock?.()}
+function pauseGame(){if(!active||finished)return;paused=true;$("pause").classList.remove("hidden")}
+function resumeGame(){paused=false;$("pause").classList.add("hidden");requestLock()}
+function advanceLevel(){finishRun();}
+function finishRun(){
+ active=false;finished=true;document.exitPointerLock?.();const time=Math.round(elapsed*100)/100;
+ $("endTitle").textContent=levelNames[currentLevel-1].toUpperCase()+" CLEARED";$("endStats").textContent="LEVEL "+String(currentLevel).padStart(2,"0")+" / 10  ·  "+formatTime(elapsed);
+ const key="psychedelic-best-"+currentLevel,oldBest=Number(localStorage.getItem(key)||0);
+ if(!oldBest||time<oldBest){localStorage.setItem(key,String(time));best=time;$("best").textContent=formatTime(best);$("endStats").textContent+="  ·  NEW BEST";}
+ const cleared=JSON.parse(localStorage.getItem("psychedelic-cleared")||"[]");if(!cleared.includes(currentLevel)){cleared.push(currentLevel);localStorage.setItem("psychedelic-cleared",JSON.stringify(cleared));}
+ $("nextLevel").disabled=currentLevel>=10;$("nextLevel").textContent=currentLevel>=10?"ALL COURSES CLEARED":"NEXT LEVEL";$("finish").classList.remove("hidden");
+}
+window.PsychedelicUI?.bind({
+ ...Object.fromEntries(Array.from({length:10},(_,i)=>["level"+(i+1),()=>startLevel(i+1)])),
+ how:()=>showToast("BUILD SPEED · JUMP · DOUBLE-JUMP · WALL-RUN · WALL-JUMP"),resume:resumeGame,restartPause:()=>startLevel(currentLevel),
+ levelMenu:()=>{active=false;paused=false;document.exitPointerLock?.();$("pause").classList.add("hidden");$("intro").classList.remove("hidden");refreshLevelCards();},
+ again:()=>startLevel(currentLevel),nextLevel:()=>startLevel(Math.min(10,currentLevel+1)),
+ menu:()=>{document.exitPointerLock?.();$("finish").classList.add("hidden");$("intro").classList.remove("hidden");refreshLevelCards();}
+});
+function refreshLevelCards(){const cleared=JSON.parse(localStorage.getItem("psychedelic-cleared")||"[]");for(let i=1;i<=10;i++){const b=$("level"+i);if(!b)continue;const old=b.querySelector(".status");if(old)old.remove();const stamp=document.createElement("em");stamp.className="status";stamp.textContent=cleared.includes(i)?"CLEARED":"READY";b.appendChild(stamp);}}
+refreshLevelCards();
+document.addEventListener("pointerlockchange",()=>{locked=document.pointerLockElement===renderer.domElement;if(!locked&&active&&!paused)pauseGame()});
+document.addEventListener("mousemove",e=>{if(!locked||!active||paused)return;player.yaw-=e.movementX*.00225;player.pitch-=e.movementY*.0021;player.pitch=Math.max(-1.25,Math.min(1.25,player.pitch))});
+addEventListener("keydown",e=>{
+ if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();
+ keys[e.code]=true;
+ if(e.code==="Escape"&&active&&!paused){pauseGame();return}
+ if(e.code==="KeyR"&&active){startLevel(currentLevel);if(!locked)requestLock();return}
+ if(e.code==="Space"&&!e.repeat&&active&&!paused)jump();
+});
+addEventListener("keyup",e=>keys[e.code]=false);
+renderer.domElement.addEventListener("click",()=>{if(active&&!paused&&!locked)requestLock()});
+
+const forward=new THREE.Vector3(),right=new THREE.Vector3(),wish=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
+let previous=performance.now();
+function jump(){
+ const p=player;
+ if(p.wall){const n=p.wallNormal.clone();p.vel.x=n.x*9.2+p.vel.x*.45;p.vel.z=n.z*9.2+p.vel.z*.45;p.vel.y=10.6;p.wall=null;p.wallTime=0;p.wallCooldown=.32;p.jumps=1;p.roll=0;showToast("WALL JUMP");return}
+ if(p.grounded||p.jumps<2){
+  const speed=Math.hypot(p.vel.x,p.vel.z);
+  if(p.grounded&&performance.now()/1000-p.lastGround<.22&&speed>5){p.vel.multiplyScalar(1.11);showToast("FLOW JUMP")}
+  p.vel.y=p.jumps===0?9.7:9.0;p.grounded=false;p.jumps++;
+ }
+}
+function updatePhysics(dt,t){
+ const p=player;
+ if(currentLevel===1){
+  const lessons=[
+   {x:0,message:"WASD TO MOVE · MOUSE TO LOOK"},
+   {x:18,message:"SPACE TO JUMP · HOLD SHIFT TO SPRINT"},
+   {x:42,message:"JUMP BESIDE THE NEON WALL TO WALL-RUN"},
+   {x:54,message:"PRESS SPACE WHILE WALL-RUNNING TO WALL-JUMP"},
+   {x:124,message:"STEP ON THE PRISM PAD FOR A BOOST"}
+  ];
+  while(tutorialStep<lessons.length&&p.pos.x>lessons[tutorialStep].x){showToast(lessons[tutorialStep].message);tutorialStep++;}
+ }
+ p.wallCooldown=Math.max(0,p.wallCooldown-dt);
+ const fwdInput=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
+ const sideInput=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+ forward.set(-Math.sin(p.yaw),0,-Math.cos(p.yaw));right.set(Math.cos(p.yaw),0,-Math.sin(p.yaw));
+ wish.copy(forward).multiplyScalar(fwdInput).addScaledVector(right,sideInput);if(wish.lengthSq()>1)wish.normalize();
+ const sprint=keys.ShiftLeft||keys.ShiftRight;
+ const maxSpeed=sprint?14.2:11.2;
+ const accel=p.grounded?32:10.5;
+ if(wish.lengthSq()>0){
+  p.vel.x+=wish.x*accel*dt;p.vel.z+=wish.z*accel*dt;
+ }else if(p.grounded){const friction=Math.exp(-7.2*dt);p.vel.x*=friction;p.vel.z*=friction}
+ const horizontal=Math.hypot(p.vel.x,p.vel.z);
+ const cap=p.wall?13.8:maxSpeed;
+ if(horizontal>cap){p.vel.x=p.vel.x/horizontal*cap;p.vel.z=p.vel.z/horizontal*cap}
+ // Catch a nearby wall while airborne and travelling along its length.
+ let candidate=null,bestWallDistance=2.05;
+ const horizontalSpeed=Math.hypot(p.vel.x,p.vel.z);
+ if(!p.grounded&&!p.wall&&p.wallCooldown<=0&&wish.lengthSq()>.05&&horizontalSpeed>2.5){
+  for(const w of wallRuns){
+   if(p.pos.y+1.65<w.minY||p.pos.y>w.maxY)continue;
+   let distance=999,along=0,normal,tangentInput=0,tangentVelocity=0,inBounds=false;
+   if(w.axis==="x"){
+    distance=Math.abs(p.pos.z-w.z);along=p.pos.x;normal=new THREE.Vector3(0,0,p.pos.z>w.z?1:-1);
+    tangentInput=wish.x;tangentVelocity=p.vel.x;
+    inBounds=along>w.x-w.w/2-.8&&along<w.x+w.w/2+.8;
+   }else{
+    distance=Math.abs(p.pos.x-w.x);along=p.pos.z;normal=new THREE.Vector3(p.pos.x>w.x?1:-1,0,0);
+    tangentInput=wish.z;tangentVelocity=p.vel.z;
+    inBounds=along>w.z-w.d/2-.8&&along<w.z+w.d/2+.8;
+   }
+   const movingAlong=Math.abs(tangentInput)>.2||Math.abs(tangentVelocity)>3.2;
+   if(distance<bestWallDistance&&inBounds&&movingAlong){bestWallDistance=distance;candidate={wall:w,normal};}
+  }
+ }
+ if(candidate){p.wall=candidate.wall;p.wallNormal.copy(candidate.normal);p.wallTime=0;showToast("WALL RUN");}
+ if(p.wall){
+  p.wallTime+=dt;
+  p.vel.y=Math.max(p.vel.y,-1.25);
+  const axisInput=p.wall.axis==="x"?wish.x:wish.z;
+  const axisVelocity=p.wall.axis==="x"?p.vel.x:p.vel.z;
+  const along=Math.sign(axisInput||axisVelocity||1);
+  if(p.wall.axis==="x")p.vel.x=along*13.0;else p.vel.z=along*13.0;
+  p.vel.y+=2.25*dt;
+  p.roll+=(p.wall.side>0?1:-1)*dt*1.8;
+  const pastWallEnd=p.wall.axis==="x"?(p.pos.x>p.wall.x+p.wall.w/2+.25||p.pos.x<p.wall.x-p.wall.w/2-.25):(p.pos.z>p.wall.z+p.wall.d/2+.25||p.pos.z<p.wall.z-p.wall.d/2-.25);
+  if(p.wallTime>1.75||!wish.lengthSq()||pastWallEnd){p.wall=null;p.roll=0;p.wallCooldown=.24}
+ }else{
+  p.roll+=(0-p.roll)*Math.min(1,dt*8);
+  p.vel.y-=23.5*dt;
+ }
+ // Move the floating island before collision checks, carrying the player if standing on it.
+ for(const m of moving){
+  const oldZ=m.collider.z;
+  const newZ=m.base+Math.sin(t*m.rate+m.phase)*m.amp;
+  if(p.grounded&&Math.abs(p.pos.x-m.collider.x)<m.collider.w/2+.3&&Math.abs(p.pos.z-oldZ)<m.collider.d/2+.3&&Math.abs(p.pos.y-m.collider.top)<.15)p.pos.z+=newZ-oldZ;
+  m.collider.z=newZ;m.collider.mesh.position.z=newZ;m.collider.cap.position.z=newZ;m.collider.seam.position.z=newZ;
+ }
+ // Apply movement; low bars block the route unless the player clears them with a jump.
+ const oldY=p.pos.y,oldX=p.pos.x,oldZ=p.pos.z;
+ p.pos.x+=p.vel.x*dt;p.pos.z+=p.vel.z*dt;p.pos.y+=p.vel.y*dt;
+ for(const o of obstacles){
+  const overlap=Math.abs(p.pos.x-o.x)<o.w/2+.34&&Math.abs(p.pos.z-o.z)<o.d/2+.34;
+  const vertical=p.pos.y<o.top&&p.pos.y+1.65>o.bottom;
+  if(overlap&&vertical){p.pos.x=oldX;p.pos.z=oldZ;p.vel.x*=.18;p.vel.z*=.18;}
+ }
+ if(p.wall){if(p.wall.axis==="x")p.pos.z=p.wall.z+p.wallNormal.z*.50;else p.pos.x=p.wall.x+p.wallNormal.x*.50;}
+ for(const s of springPads)s.cooldown=Math.max(0,s.cooldown-dt);
+ p.grounded=false;
+ for(const c of colliders){
+  const dynamicZ=c.z;
+  const overlaps=Math.abs(p.pos.x-c.x)<c.w/2+.28&&Math.abs(p.pos.z-dynamicZ)<c.d/2+.28;
+  if(overlaps&&p.vel.y<=0&&oldY>=c.top-.12&&p.pos.y<=c.top+.04){
+   p.pos.y=c.top;p.vel.y=0;p.grounded=true;p.jumps=0;p.lastGround=performance.now()/1000;
+   if(c.kind==="moving"){}
+  }
+ }
+ // Spring launch pads
+ if(p.grounded){for(const s of springPads){if(s.cooldown<=0&&Math.abs(p.pos.x-s.x)<s.w/2&&Math.abs(p.pos.z-s.z)<s.d/2){p.vel.y=13.8;p.grounded=false;p.jumps=1;s.cooldown=.85;showToast("PRISM BOOST!");break}}}
+ // Moving island follows its own path, carrying the player's ground position.
+ for(const m of moving){const z=m.base+Math.sin(t*m.rate+m.phase)*m.amp;m.collider.z=z;m.collider.mesh.position.z=z;m.collider.cap.position.z=z;}
+ // Checkpoint
+ if(!checkpoint.active&&p.pos.x>checkpoint.x-4&&Math.abs(p.pos.z-checkpoint.z)<7&&Math.abs(p.pos.y-checkpoint.y)<3){checkpoint.active=true;showToast("CHECKPOINT SAVED")}
+ // Fall recovery
+ if(p.pos.y< -12){resetPlayer(checkpoint.active)}
+ // Each portal sends the player into the next course; the third one ends the expedition.
+ if(p.pos.x>goal.x-2&&Math.abs(p.pos.z-goal.z)<6&&p.pos.y>goal.y-1.5){advanceLevel()}
+ // Slightly keep player from leaving the whole course laterally.
+ p.pos.z=Math.max(-18,Math.min(18,p.pos.z));
+}
+function updateVisuals(dt,t){
+ psyMaterials.forEach((material,i)=>{const hue=(t*.035+i*.113+currentLevel*.047)%1;material.color.setHSL(hue,.86,.48);material.emissive.setHSL(hue,.95,.22);material.emissiveIntensity=.14+.16*(.5+.5*Math.sin(t*1.7+i));});
+ for(const w of wallRuns)w.mesh.material.emissiveIntensity=.35+.25*Math.sin(t*3+w.x*.1);
+ for(const d of psyDecor){d.mesh.rotation.y+=dt*d.speed;d.mesh.rotation.x+=dt*d.speed*.35;}
+ if(goal?.beacon){goal.beacon.rotation.y=t*.7;goal.beacon.position.y=goal.y+2.9+Math.sin(t*2)*.3;}
+}
+function animate(now){
+ requestAnimationFrame(animate);
+ const dt=Math.min(.04,(now-previous)/1000||0);previous=now;
+ const t=now/1000;
+ if(active&&!paused&&!finished){elapsed+=dt;updatePhysics(dt,t);updateHud()}
+ if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$("toast").classList.remove("show")}
+ updateVisuals(dt,t);
+ camera.position.set(player.pos.x,player.pos.y+1.64,player.pos.z);
+ camera.rotation.set(player.pitch,player.yaw,player.roll,"YXZ");
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
+</script>
+</body>
+</html>
