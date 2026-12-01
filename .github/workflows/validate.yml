@@ -33,6 +33,9 @@ jobs:
             'canvas.scrollTop=0',
             'function nodeDown',
             'id="replace-asset-file"',
+            'id="replay-tutorial"',
+            'function replayTutorial()',
+            'tutorialReplay=true',
             "e.key==='Backspace'"
           ];
           for (const item of required) {
