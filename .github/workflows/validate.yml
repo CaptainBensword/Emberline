@@ -9,7 +9,7 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-      - name: Check HTML, features and JavaScript
+      - name: Check HTML, interactions and JavaScript
         shell: bash
         run: |
           node <<'NODE'
@@ -18,11 +18,20 @@ jobs:
           if (!html.includes('<title>Emberline</title>')) throw new Error('Missing Emberline document title');
           const required = [
             'data:image/png;base64,',
+            'id="first-run-overlay"',
+            'emberline-onboarding-complete',
+            'function finishTutorial',
             'data-canvas-create="checklist"',
             'id="whiteboard-canvas"',
+            'function bindWhiteboardEditor',
+            'data-board-tool="pen"',
+            'data-board-tool="sticky"',
             'id="board-undo"',
-            'function bindChecklist',
-            'function bindWhiteboard',
+            'id="board-redo"',
+            'board-palette',
+            'canvas.scrollLeft=0',
+            'canvas.scrollTop=0',
+            'function nodeDown',
             'id="replace-asset-file"',
             "e.key==='Backspace'"
           ];
@@ -30,10 +39,10 @@ jobs:
             if (!html.includes(item)) throw new Error('Missing required Emberline feature: ' + item);
           }
           const staticHtml = html.split('<script>')[0];
-          const ids = [...staticHtml.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+          const ids = [...staticHtml.matchAll(/\\bid="([^"]+)"/g)].map(m => m[1]);
           const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
           if (duplicates.length) throw new Error('Duplicate static HTML IDs: ' + [...new Set(duplicates)].join(', '));
-          const scripts = [...html.matchAll(/<script(?:\s+[^>]*)?>([\s\S]*?)<\/script>/g)];
+          const scripts = [...html.matchAll(/<script(?:\\s+[^>]*)?>([\\s\\S]*?)<\\/script>/g)];
           if (scripts.length !== 1) throw new Error('Expected one self-contained application script');
           fs.writeFileSync('/tmp/emberline.js', scripts[0][1]);
           NODE

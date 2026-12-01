@@ -8,17 +8,28 @@ Emberline is a visual workspace for turning projects into connected Spaces and P
 
 You can also download `index.html` and open it in a modern browser. No installation or account is required
 
-## Build with Spaces
+## Spaces and the map
 
-Each Space has a visual map where you can place, move, connect, and search Pieces
+Each Space has a visual map where you can place, move, connect, and search Pieces. Drag a Piece to move it; drag empty canvas to pan; click empty canvas to create something at that exact spot
 
-Available Pieces include:
-- Ideas, notes, tasks, checklists, and milestones
-- Features, characters, and locations
-- Assets and web links
-- Whiteboards with freehand drawing, multiple pen colours, undo, and clear
+Pieces include ideas, tasks, checklists, notes, milestones, features, characters, locations, whiteboards, assets, and links
 
-Click an empty area of the map to open the quick-create menu. New Spaces open directly into their map. Select a Piece to edit it; Backspace or Delete removes the selected Piece or connection
+Spaces use a named palette: Ember, Rose Clay, Honey, Moss, Sea Glass, Bluebell, Lilac, and Slate
+
+## Whiteboards
+
+Create a Whiteboard Piece, select it on the map, then choose **Open whiteboard** in the side panel. The separate editor includes:
+
+- Select and move marks
+- Pen, marker, and eraser
+- Lines, arrows, rectangles, and ellipses
+- Text labels and sticky notes
+- Named colours and three stroke sizes
+- Undo, redo, and clear
+
+## First visit
+
+A short guided introduction helps new users make their first Space and Piece. It appears once per browser profile and does not repeat after completion
 
 ## Saving and privacy
 
