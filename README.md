@@ -29,7 +29,7 @@ Create a Whiteboard Piece, select it on the map, then choose **Open whiteboard**
 
 ## First visit
 
-A short guided introduction helps new users make their first Space and Piece. It appears once per browser profile. Use **Replay tutorial** at the bottom of the sidebar to run it again in a separate practice Space without changing existing projects
+A short guided introduction helps new users make their first Space and Piece. It appears once per browser profile. Use **Help & guide** at the bottom of the sidebar to choose the interactive tutorial or read the reference guide. The interactive tutorial can be restarted in a separate practice Space without changing existing projects
 
 ## Saving and privacy
 

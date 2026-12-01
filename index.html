@@ -200,6 +200,20 @@ body.first-run-active #project-modal [data-close],body.first-run-active #node-mo
 .tour-replay:hover{background:#2d272a;border-color:#765157;color:#f0d8d4}
 .tour-replay:focus-visible{outline:2px solid var(--red2);outline-offset:3px}
 @media(max-width:760px){.side-bottom{align-items:center}.saved-line{display:none}.tour-replay{width:38px;height:38px;min-height:38px;padding:0;justify-content:center}.tour-replay span{display:none}.tour-replay svg{width:17px;height:17px;flex-basis:17px}}
+ 
+/* Tutorial choices and reference guide */
+.tour-choice-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.tour-choice-actions .btn{height:auto;min-height:38px;padding:9px 10px;line-height:1.35;white-space:normal}
+.first-run-overlay[data-step="guide"] .tour-card{left:50%;right:auto;top:20px;bottom:20px;width:min(820px,calc(100vw - 32px));max-height:calc(100vh - 40px);overflow:auto;transform:translateX(-50%);animation:tourGuideArrive .28s ease both}
+@keyframes tourGuideArrive{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+.guide-intro{margin-bottom:16px!important}
+.guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+.guide-section{min-width:0;padding:12px 13px;border:1px solid #40393e;border-radius:8px;background:linear-gradient(145deg,#292529,#222024)}
+.guide-section>span{color:#d28a8d;font:8px var(--mono);letter-spacing:.12em}
+.guide-section h3{margin:7px 0 5px;color:#e9e0da;font-size:12px;font-weight:650}
+.guide-section p{margin:0!important;color:#a99e9c!important;font-size:10px!important;line-height:1.65!important}
+.guide-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;padding-top:13px;border-top:1px solid #40393e}
+@media(max-width:620px){.tour-choice-actions{grid-template-columns:1fr}.first-run-overlay[data-step="guide"] .tour-card{top:8px;bottom:8px;width:calc(100vw - 16px);max-height:calc(100vh - 16px);padding:14px}.guide-grid{grid-template-columns:1fr;gap:7px}.guide-section{padding:10px 11px}.guide-actions{position:sticky;bottom:-14px;padding:10px 0;background:#211f22}}
 </style>
 </head>
 <body>
@@ -211,7 +225,7 @@ body.first-run-active #project-modal [data-close],body.first-run-active #node-mo
   <button class="nav-button" id="nav-map"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="13" cy="18" r="2.2"/><path d="m8 7 7.7-.8M7.3 9 11.8 16M16.8 8l-2.7 7.8"/></svg><span>Space map</span></button>
   <div class="side-section"><div class="side-label">SPACES</div><button class="icon-button" id="add-project-side" aria-label="New Space" title="New Space"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
   <div class="project-list" id="project-list"></div>
-  <div class="side-bottom"><div class="saved-line"><i class="saved-light"></i><span>Saved on this device</span><span>LOCAL</span></div><button type="button" class="tour-replay" id="replay-tutorial" title="Replay the first-visit tutorial"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 1 1 3.7 1.8c-1 .7-1.5 1.1-1.5 2.7M12 17.2h.01"/></svg><span>Replay tutorial</span></button></div>
+  <div class="side-bottom"><div class="saved-line"><i class="saved-light"></i><span>Saved on this device</span><span>LOCAL</span></div><button type="button" class="tour-replay" id="replay-tutorial" title="Tutorial and user guide"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 1 1 3.7 1.8c-1 .7-1.5 1.1-1.5 2.7M12 17.2h.01"/></svg><span>Help &amp; guide</span></button></div>
 </aside>
 <main class="main">
 <header class="topbar"><div class="crumbs"><span class="crumb-muted">EMBERLINE</span><span class="crumb-sep">/</span><span class="crumb-current" id="crumb-current">Spaces</span></div><div class="top-actions"><div class="top-status"><i></i><span id="save-status">ALL CHANGES SAVED</span></div><button class="btn small" id="print-button"><svg viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></svg><span>Print / PDF</span></button><button class="btn primary small" id="new-project-top"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>New space</span></button></div></header>
@@ -427,7 +441,7 @@ $('canvas-menu-close').onclick=hideCanvasMenu;
 $('canvas-create-menu').addEventListener('click',e=>{const b=e.target.closest('[data-canvas-create]');if(!b)return;const action=b.dataset.canvasCreate;hideCanvasMenu(false);if(action==='piece')openPieceModal('idea');else openPieceModal(action)});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#canvas-create-menu')&&!e.target.closest('#canvas'))hideCanvasMenu()});
 $('piece-search').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();document.querySelectorAll('.node').forEach(el=>{const n=space()?.nodes.find(x=>x.id===el.dataset.id);const hit=!q||(`${n?.name||''} ${n?.note||''} ${(n?.items||[]).map(x=>x.text).join(' ')} ${TYPES[n?.type]?.label||''}`).toLowerCase().includes(q);el.classList.toggle('search-muted',!hit);el.classList.toggle('search-match',!!q&&hit)});if(q){const n=space()?.nodes.find(x=>(`${x.name} ${x.note} ${(x.items||[]).map(i=>i.text).join(' ')} ${TYPES[x.type]?.label||''}`).toLowerCase().includes(q));if(n){selectedNode=n.id;selectedEdge=null;renderInspector();document.querySelectorAll('.node').forEach(el=>el.classList.toggle('selected',el.dataset.id===n.id))}}});
-window.addEventListener('keydown',e=>{if(tutorialActive){e.preventDefault();return}if(activeBoardId){if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName)&&e.key!=='Escape')return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();if(e.shiftKey)boardRedo();else boardUndo();return}if(e.key==='Escape'){e.preventDefault();closeWhiteboard();return}if((e.key==='Backspace'||e.key==='Delete')&&boardSelectedIndex>=0){e.preventDefault();const n=boardNode();boardHistoryPush();n.strokes.splice(boardSelectedIndex,1);boardSelectedIndex=-1;boardDirty=true;renderBoard();touch('Removed a board mark');return}}if(e.code==='Space'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){spaceDown=true;e.preventDefault()}if(e.key==='Escape'){document.querySelectorAll('.modal-backdrop.show').forEach(m=>m.classList.remove('show'));if(connectMode)cancelConnect();hideCanvasMenu();openPieceMenuId=null;renderHome()}if((e.key==='Backspace'||e.key==='Delete')&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)&&space()&&(selectedNode||selectedEdge)){e.preventDefault();const p=space();if(selectedNode){const n=p.nodes.find(x=>x.id===selectedNode);if(n){p.nodes=p.nodes.filter(x=>x.id!==n.id);p.edges=p.edges.filter(x=>x.from!==n.id&&x.to!==n.id);if(n.assetId&&!state.projects.some(sp=>sp.nodes.some(other=>other.assetId===n.assetId)))deleteAsset(n.assetId).catch(()=>{});touch(`Removed Piece: ${n.name}`);toast('Piece removed')}}else if(selectedEdge){p.edges=p.edges.filter(x=>x.id!==selectedEdge);touch('Removed connection');toast('Connection removed')}selectedNode=null;selectedEdge=null;drawMap();renderInspector()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&space()){e.preventDefault();$('piece-search').focus()}});window.addEventListener('keyup',e=>{if(e.code==='Space')spaceDown=false});
+window.addEventListener('keydown',e=>{if(tutorialActive&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)&&!document.activeElement.isContentEditable){e.preventDefault();return}if(activeBoardId){if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName)&&e.key!=='Escape')return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();if(e.shiftKey)boardRedo();else boardUndo();return}if(e.key==='Escape'){e.preventDefault();closeWhiteboard();return}if((e.key==='Backspace'||e.key==='Delete')&&boardSelectedIndex>=0){e.preventDefault();const n=boardNode();boardHistoryPush();n.strokes.splice(boardSelectedIndex,1);boardSelectedIndex=-1;boardDirty=true;renderBoard();touch('Removed a board mark');return}}if(e.code==='Space'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){spaceDown=true;e.preventDefault()}if(e.key==='Escape'){document.querySelectorAll('.modal-backdrop.show').forEach(m=>m.classList.remove('show'));if(connectMode)cancelConnect();hideCanvasMenu();openPieceMenuId=null;renderHome()}if((e.key==='Backspace'||e.key==='Delete')&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)&&space()&&(selectedNode||selectedEdge)){e.preventDefault();const p=space();if(selectedNode){const n=p.nodes.find(x=>x.id===selectedNode);if(n){p.nodes=p.nodes.filter(x=>x.id!==n.id);p.edges=p.edges.filter(x=>x.from!==n.id&&x.to!==n.id);if(n.assetId&&!state.projects.some(sp=>sp.nodes.some(other=>other.assetId===n.assetId)))deleteAsset(n.assetId).catch(()=>{});touch(`Removed Piece: ${n.name}`);toast('Piece removed')}}else if(selectedEdge){p.edges=p.edges.filter(x=>x.id!==selectedEdge);touch('Removed connection');toast('Connection removed')}selectedNode=null;selectedEdge=null;drawMap();renderInspector()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&space()){e.preventDefault();$('piece-search').focus()}});window.addEventListener('keyup',e=>{if(e.code==='Space')spaceDown=false});
 $('zoom-in').onclick=()=>{zoom=Math.min(1.65,zoom*1.12);transform()};$('zoom-out').onclick=()=>{zoom=Math.max(.42,zoom/1.12);transform()};$('fit-map').onclick=()=>{const p=space();if(!p)return;if(!p.nodes.length){zoom=1;centerWorld();return}const r=$('canvas').getBoundingClientRect(),minX=Math.min(...p.nodes.map(n=>n.x)),maxX=Math.max(...p.nodes.map(n=>n.x+190)),minY=Math.min(...p.nodes.map(n=>n.y)),maxY=Math.max(...p.nodes.map(n=>n.y+108)),w=maxX-minX+150,h=maxY-minY+150;zoom=Math.max(.42,Math.min(1.25,Math.min(r.width/w,r.height/h)));panX=(r.width-(minX+maxX)*zoom)/2;panY=(r.height-(minY+maxY)*zoom)/2;transform()};
 $('inspector-close').onclick=()=> $('workspace').classList.remove('inspector-open');
 $('connect-button').onclick=()=>connectMode?cancelConnect():startConnect(selectedNode);$('cancel-connect').onclick=cancelConnect;$('add-node-button').onclick=()=>{pendingPiecePosition=null;openPieceModal('idea')};$('empty-add').onclick=()=>{pendingPiecePosition=null;openPieceModal('idea')};
@@ -446,7 +460,62 @@ function printWorkspaceReport(){
 }
 $('print-button').onclick=printWorkspaceReport;
 bindWhiteboardEditor();
-function setTutorialStep(step){tutorialStepName=step;const overlay=$('first-run-overlay'),card=$('tour-card');overlay.hidden=false;overlay.dataset.step=step;document.body.classList.toggle('first-run-active',step!=='done');$('canvas').classList.toggle('tour-active-target',step==='place');$('canvas').classList.toggle('tour-menu-target',step==='choose');$('canvas-create-menu').classList.toggle('tour-menu-active',step==='choose');const steps={welcome:{eyebrow:'A QUICK FIRST LOOK',count:'',title:'Welcome to Emberline',copy:tutorialReplay?'Let’s make a new practice Space. Your current projects stay untouched, and you can delete the practice Space afterward':'Let’s make one little Space and put your first idea on the map. Then you can take it from here',progress:0,button:'Let’s start'},space:{eyebrow:'YOUR FIRST SPACE',count:'STEP 1 OF 3',title:'Give it a home',copy:'A Space holds one project, collection or idea. Name yours and press Create Space',progress:33},place:{eyebrow:'YOUR FIRST PIECE',count:'STEP 2 OF 3',title:'Pick a spot',copy:'Click an empty place on the map. That’s where your first Piece will land',progress:66},choose:{eyebrow:'YOUR FIRST PIECE',count:'STEP 2 OF 3',title:'Choose what to add',copy:'Pick New Piece to choose from all the types, or start with a Task, Checklist or Note',progress:66},piece:{eyebrow:'YOUR FIRST PIECE',count:'STEP 3 OF 3',title:'Give it a name',copy:'A short name is plenty. You can change the details and drag it around later',progress:100},done:{eyebrow:'THAT’S THE FIRST ONE',count:'ALL SET',title:'There it is',copy:'Your first Piece is on the map. Drag it around, connect it to another Piece, or keep building',progress:100,button:'Start exploring'}};const item=steps[step]||steps.welcome;card.innerHTML=`<div class="tour-topline"><span>${item.eyebrow}</span><span class="tour-step-count">${item.count}</span></div><h2>${item.title}</h2><p>${item.copy}</p>${step==='welcome'||step==='done'?`<div class="tour-progress"><span style="width:${item.progress}%"></span></div><button type="button" class="btn primary" id="tour-primary">${item.button}</button>`:`<div class="tour-progress"><span style="width:${item.progress}%"></span></div>`}`;const primary=$('tour-primary');if(primary)primary.onclick=()=>{if(step==='welcome'){openSpaceModal();setTutorialStep('space')}else if(step==='done'){overlay.hidden=true;document.body.classList.remove('first-run-active')}}}
+function setTutorialStep(step){
+ tutorialStepName=step;
+ const overlay=$('first-run-overlay'),card=$('tour-card');
+ overlay.hidden=false;
+ overlay.dataset.step=step;
+ document.body.classList.toggle('first-run-active',step!=='done');
+ $('canvas').classList.toggle('tour-active-target',step==='place');
+ $('canvas').classList.toggle('tour-menu-target',step==='choose');
+ $('canvas-create-menu').classList.toggle('tour-menu-active',step==='choose');
+ if(step==='guide'){
+  card.innerHTML=`<div class="tour-topline"><span>EMBERLINE DOCUMENTATION</span><span class="tour-step-count">USER GUIDE</span></div>
+   <h2>Using Emberline</h2>
+   <p class="guide-intro">This guide explains the main workspace areas, creation tools, and navigation controls.</p>
+   <div class="guide-grid">
+    <section class="guide-section"><span>01 · ORGANIZATION</span><h3>Spaces and Pieces</h3><p>A Space represents one project or collection. Pieces represent the information within it, including ideas, tasks, checklists, notes, milestones, features, characters, locations, whiteboards, assets, and links.</p></section>
+    <section class="guide-section"><span>02 · MAP NAVIGATION</span><h3>Move around the map</h3><p>Drag a Piece to reposition it. Drag an empty area to pan the map. Use the zoom controls to change scale, or Fit to view all Pieces. Click an empty area to open the creation menu at that position.</p></section>
+    <section class="guide-section"><span>03 · EDITING</span><h3>Piece details</h3><p>Select a Piece to open its details in the side panel. Edit its name, details, and available type-specific fields. Tasks include status and due date fields. Checklists allow individual items to be added, completed, and removed.</p></section>
+    <section class="guide-section"><span>04 · RELATIONSHIPS</span><h3>Connect Pieces</h3><p>Select Connect, choose a starting Piece, then choose the second Piece. A line shows the relationship. Select a connection to inspect or remove it.</p></section>
+    <section class="guide-section"><span>05 · WHITEBOARDS</span><h3>Use the drawing editor</h3><p>Create a Whiteboard Piece and select Open whiteboard in its side panel. The editor includes selection, pen, marker, eraser, lines, arrows, shapes, text labels, sticky notes, colour choices, stroke sizes, undo, and redo.</p></section>
+    <section class="guide-section"><span>06 · SEARCH</span><h3>Find project information</h3><p>Use Space search on the Spaces screen to find projects. Use Piece search inside a Space to find names, details, and checklist content. Press Ctrl+K or ⌘K while inside a Space to focus Piece search.</p></section>
+    <section class="guide-section"><span>07 · SAVING</span><h3>Local storage</h3><p>Emberline saves changes in the current browser on the current device. Projects are not automatically synced between devices or shared with other people. Clearing browser site data can remove locally stored work.</p></section>
+    <section class="guide-section"><span>08 · KEYBOARD</span><h3>Keyboard controls</h3><p>With a Piece or connection selected, press Backspace or Delete to remove it. These keys remain available for normal text editing when a text field is focused. Press Esc to close an open panel or menu.</p></section>
+   </div>
+   <div class="guide-actions"><button type="button" class="btn" id="guide-back">Back to options</button><button type="button" class="btn primary" id="guide-finish">Finish guide</button></div>`;
+  $('guide-back').onclick=()=>setTutorialStep('welcome');
+  $('guide-finish').onclick=finishGuide;
+  return;
+ }
+ const steps={
+  welcome:{eyebrow:'GETTING STARTED',count:'',title:'Welcome to Emberline',copy:'Emberline organizes work into Spaces. Each Space contains Pieces such as ideas, tasks, notes, and references. Choose an interactive walkthrough or read the user guide.',progress:0},
+  space:{eyebrow:'INTERACTIVE TUTORIAL',count:'STEP 1 OF 3',title:'Create a Space',copy:'A Space represents one project or collection. Enter a name and an optional description, choose a colour, then select Create Space.',progress:33},
+  place:{eyebrow:'INTERACTIVE TUTORIAL',count:'STEP 2 OF 3',title:'Place a Piece',copy:'Click an empty area of the map to open the creation menu. The new Piece will be placed at the selected position.',progress:66},
+  choose:{eyebrow:'INTERACTIVE TUTORIAL',count:'STEP 2 OF 3',title:'Choose a Piece type',copy:'Select New Piece to view all available types, or select a specific type from the creation menu.',progress:66},
+  piece:{eyebrow:'INTERACTIVE TUTORIAL',count:'STEP 3 OF 3',title:'Enter Piece details',copy:'Enter a name and any relevant details. Type-specific options appear when available. Select Add Piece to create it.',progress:100},
+  done:{eyebrow:'INTERACTIVE TUTORIAL',count:'COMPLETE',title:'Tutorial complete',copy:'Your first Space and Piece have been created. Select a Piece to edit its details, or use Connect to create a relationship between Pieces.',progress:100}
+ };
+ const item=steps[step]||steps.welcome;
+ card.innerHTML=`<div class="tour-topline"><span>${item.eyebrow}</span><span class="tour-step-count">${item.count}</span></div><h2>${item.title}</h2><p>${item.copy}</p><div class="tour-progress"><span style="width:${item.progress}%"></span></div>${step==='welcome'?'<div class="tour-choice-actions"><button type="button" class="btn primary" id="tour-interactive">Start interactive tutorial</button><button type="button" class="btn" id="tour-read-guide">Read the guide</button></div>':step==='done'?'<button type="button" class="btn primary" id="tour-primary">Finish</button>':''}`;
+ if(step==='welcome'){
+  $('tour-interactive').onclick=()=>{openSpaceModal();setTutorialStep('space')};
+  $('tour-read-guide').onclick=()=>setTutorialStep('guide');
+ }
+ if(step==='done')$('tour-primary').onclick=()=>{overlay.hidden=true;document.body.classList.remove('first-run-active')};
+}
+function finishGuide(){
+ tutorialActive=false;
+ tutorialReplay=false;
+ localStorage.setItem('emberline-onboarding-complete','1');
+ const overlay=$('first-run-overlay');
+ overlay.hidden=true;
+ overlay.dataset.step='';
+ document.body.classList.remove('first-run-active');
+ $('canvas').classList.remove('tour-active-target','tour-menu-target');
+ $('canvas-create-menu').classList.remove('tour-menu-active');
+ toast('Guide completed');
+}
 function finishTutorial(){tutorialActive=false;localStorage.setItem('emberline-onboarding-complete','1');setTutorialStep('done');tutorialReplay=false;requestAnimationFrame(()=>{const canvas=$('canvas');if(canvas){canvas.scrollLeft=0;canvas.scrollTop=0;}transform();drawMap()});toast('First Piece added — you’re ready to go')}
 function beginFirstRun(){if(localStorage.getItem('emberline-onboarding-complete')==='1')return;if(state.projects.length){localStorage.setItem('emberline-onboarding-complete','1');return}tutorialReplay=false;tutorialActive=true;setTutorialStep('welcome')}
 function replayTutorial(){if(tutorialActive)return;modal('project-modal',false);modal('node-modal',false);hideCanvasMenu();connectMode=false;connectSource=null;tutorialReplay=true;tutorialActive=true;page('home');renderHome();renderSidebar();setTutorialStep('welcome')}

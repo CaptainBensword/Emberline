@@ -34,6 +34,10 @@ jobs:
             'function nodeDown',
             'id="replace-asset-file"',
             'id="replay-tutorial"',
+            'Start interactive tutorial',
+            'Read the guide',
+            'function finishGuide()',
+            'tutorialActive&&!['+'\'INPUT\',\'TEXTAREA\',\'SELECT\'].includes(document.activeElement.tagName)',
             'function replayTutorial()',
             'tutorialReplay=true',
             "e.key==='Backspace'"
