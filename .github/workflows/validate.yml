@@ -9,13 +9,26 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-      - name: Check HTML and inline JavaScript
+      - name: Check HTML, features and JavaScript
         shell: bash
         run: |
           node <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('index.html', 'utf8');
           if (!html.includes('<title>Emberline</title>')) throw new Error('Missing Emberline document title');
+          const required = [
+            'data:image/png;base64,',
+            'data-canvas-create="checklist"',
+            'id="whiteboard-canvas"',
+            'id="board-undo"',
+            'function bindChecklist',
+            'function bindWhiteboard',
+            'id="replace-asset-file"',
+            "e.key==='Backspace'"
+          ];
+          for (const item of required) {
+            if (!html.includes(item)) throw new Error('Missing required Emberline feature: ' + item);
+          }
           const staticHtml = html.split('<script>')[0];
           const ids = [...staticHtml.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
           const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
