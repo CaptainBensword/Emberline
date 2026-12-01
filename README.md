@@ -1,27 +1,33 @@
 # Emberline
 
-Emberline is a browser-based visual workspace for organizing projects into Spaces and connecting their Pieces
+Emberline is a visual workspace for turning projects into connected Spaces and Pieces
 
-## Use
+## Open Emberline
 
-Open [Emberline](https://captainbensword.github.io/surprise/)
+[Launch Emberline](https://captainbensword.github.io/Emberline/)
 
-Emberline runs entirely in the browser and does not require an account or installation. Spaces are saved in the browser on the device where they are created. They are not synced between devices
+You can also download `index.html` and open it in a modern browser. No installation or account is required
 
-## Features
+## Build with Spaces
 
-- Visual Space maps with draggable Pieces and animated connections
-- Ideas, tasks, notes, milestones, features, characters, locations, whiteboards, assets and links
-- Click an empty area of the map to create something at that position
-- Search within a Space and highlight matching Pieces
-- Delete a selected Piece or connection with Backspace or Delete
-- Local file attachments and browser-based saving
-- Print a workspace summary or save it as PDF from the browser print dialog
+Each Space has a visual map where you can place, move, connect, and search Pieces
 
-## Privacy and storage
+Available Pieces include:
+- Ideas, notes, tasks, checklists, and milestones
+- Features, characters, and locations
+- Assets and web links
+- Whiteboards with freehand drawing, multiple pen colours, undo, and clear
 
-Project content stays in the browser's local storage. Attached files use IndexedDB. Clearing browser data can remove locally saved work, so keep a printed summary for reference. Full backup and restore options are planned separately
+Click an empty area of the map to open the quick-create menu. New Spaces open directly into their map. Select a Piece to edit it; Backspace or Delete removes the selected Piece or connection
+
+## Saving and privacy
+
+Spaces and drawing data are saved in the browser on the current device. Attached files use browser storage as well. Data is not synced between devices or shared with other users. Clearing browser site data can remove locally saved work
+
+## Print
+
+Use **Print / PDF** to create a readable workspace summary. In the print dialog, choose **Save as PDF**
 
 ## Development
 
-The app is a single self-contained HTML file and is compatible with GitHub Pages
+The application is a single self-contained HTML page and is designed to work with GitHub Pages
