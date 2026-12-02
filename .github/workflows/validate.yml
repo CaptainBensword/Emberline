@@ -68,7 +68,8 @@ jobs:
           if (html.includes('space-search') || html.includes('visibleSpaces') || html.includes('clear-space-search')) {
             throw new Error('Obsolete Spaces search UI or code remains');
           }
-          const favicon = html.match(/<link rel="icon"[^>]*href="(data:image\\/png;base64,[^"]+)"/);
+          const favicon = html.match(/<link rel="icon"[^>]*href="([^"]+)"/);
+          if (favicon && !favicon[1].startsWith('data:image/png;base64,')) throw new Error('Expected embedded PNG favicon data');
           if (!favicon || !html.includes('<div class="brand-mark"><img src="' + favicon[1] + '"')) {
             throw new Error('Sidebar brand mark must reuse the exact favicon artwork');
           }
