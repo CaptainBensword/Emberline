@@ -131,7 +131,7 @@ jobs:
               !home.includes('position:sticky;') ||
               !home.includes('const travel=Math.max(1,track.offsetHeight-window.innerHeight);') ||
               !home.includes('const fade=smoothstep(clamp(progress/.82,0,1));') ||
-              !home.includes('hero.style.setProperty(\'--scroll-progress\',String(progress));')) {
+              !home.includes('hero.style.setProperty(\'--scroll-offset\',String(-1.6*progress)+'%');')) {
             throw new Error('Pinned scroll transition is missing');
           }
           const homeChecks = [
