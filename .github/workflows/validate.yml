@@ -51,6 +51,27 @@ jobs:
           for (const item of required) {
             if (!html.includes(item)) throw new Error('Missing required Emberline feature: ' + item);
           }
+          const interactionChecks = [
+            'function fitMapToPieces',
+            'requestAnimationFrame(fitMapToPieces)',
+            'function suggestPiecePosition',
+            'function beginDuplicatePlacement',
+            'function placeDuplicateAt',
+            'id="placement-hint"',
+            'Click or right-click an empty area',
+            'Duplicating starts placement mode',
+            'Use Piece search in the Space toolbar'
+          ];
+          for (const item of interactionChecks) {
+            if (!html.includes(item)) throw new Error('Missing map interaction or guide update: ' + item);
+          }
+          if (html.includes('space-search') || html.includes('visibleSpaces') || html.includes('clear-space-search')) {
+            throw new Error('Obsolete Spaces search UI or code remains');
+          }
+          const favicon = html.match(/<link rel="icon"[^>]*href="(data:image\\/png;base64,[^"]+)"/);
+          if (!favicon || !html.includes('<div class="brand-mark"><img src="' + favicon[1] + '"')) {
+            throw new Error('Sidebar brand mark must reuse the exact favicon artwork');
+          }
           const staticHtml = html.split('<script>')[0];
           const ids = [...staticHtml.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
           const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
