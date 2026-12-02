@@ -63,9 +63,8 @@ a:focus-visible{outline:2px solid #ff7181;outline-offset:5px}
   background-position:center 48%;
   opacity:.88;
   filter:saturate(.78) contrast(1.08);
-  transform:scale(1.025) translate3d(0,var(--scroll-offset,0%),0);
-  animation:backdrop-drift 34s ease-in-out infinite alternate;
-  will-change:transform;
+  transform:scale(1.07);
+  background-position:center calc(48% + var(--scroll-shift,0px));
 }
 .hero::after{
   content:"";
@@ -329,9 +328,7 @@ h1{
   from{opacity:0;transform:translateY(20px);filter:blur(5px)}
   to{opacity:1;transform:translateY(0);filter:blur(0)}
 }
-@keyframes backdrop-drift{
-  from{transform:scale(1.025) translate3d(-.25%,0,0)}
-  to{transform:scale(1.065) translate3d(.25%,-.35%,0)}
+
 }
 @keyframes scroll-pulse{
   0%{transform:translateY(0);opacity:0}
@@ -441,7 +438,7 @@ h1{
     heroContent.style.opacity=String(1-fade);
     heroContent.style.transform='translate3d(0,'+(-lift)+'px,0) scale('+(1-progress*.055)+')';
     scrollHint.style.opacity=String(1-smoothstep(clamp(progress/.22,0,1)));
-    hero.style.setProperty('--scroll-offset',String(-1.6*progress)+'%');
+    hero.style.setProperty('--scroll-shift',String(-44*progress)+'px');
   }
   function requestHeroUpdate(){
     if(ticking)return;
