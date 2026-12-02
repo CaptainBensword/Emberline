@@ -134,6 +134,10 @@ jobs:
               !home.includes("--scroll-shift") || !home.includes("String(-44*progress)+'px'")) {
             throw new Error('Pinned scroll transition is missing');
           }
+          if (home.includes('\\n\\n}\\n@keyframes scroll-pulse{') ||
+              !home.includes('background-position:center calc(48% + var(--scroll-shift,0px));')) {
+            throw new Error('Scroll background motion CSS is malformed');
+          }
           const homeChecks = [
             '<title>Emberline</title>',
             '<h1>Emberline</h1>',
