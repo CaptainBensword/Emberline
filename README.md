@@ -18,14 +18,15 @@ Spaces use a named palette: Ember, Rose Clay, Honey, Moss, Sea Glass, Bluebell, 
 
 ## Whiteboards
 
-Create a Whiteboard Piece, select it on the map, then choose **Open whiteboard** in the side panel. The separate editor includes:
+Create a Whiteboard Piece, select it on the map, then choose **Open whiteboard** in the side panel. It opens as a blank white canvas. The editor includes:
 
 - Select and move marks
 - Pen, marker, and eraser
 - Lines, arrows, rectangles, and ellipses
 - Text labels and sticky notes
-- Named colours and three stroke sizes
-- Undo, redo, and clear
+- Named colour presets, a full custom colour picker, and a colour sampler
+- Resizable sticky notes and double-click editing for text and notes
+- Three stroke sizes, undo, redo, and clear
 
 ## First visit
 

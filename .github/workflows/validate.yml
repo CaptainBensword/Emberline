@@ -26,6 +26,12 @@ jobs:
             'function bindWhiteboardEditor',
             'data-board-tool="pen"',
             'data-board-tool="sticky"',
+            'data-board-tool="sampler"',
+            'id="board-custom-color"',
+            'id="board-color-hex"',
+            'function boardResizeHit',
+            'function saveBoardText',
+            "ctx.fillStyle='#ffffff';ctx.fillRect(0,0,720,460)"
             'id="board-undo"',
             'id="board-redo"',
             'board-palette',
