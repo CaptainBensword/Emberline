@@ -136,7 +136,7 @@ jobs:
             'new IntersectionObserver',
             'prefers-reduced-motion:reduce',
             'Not every idea starts as a project',
-            'class="story-words"',
+            'class="story-words reveal"',
             'src="' + (home.match(/<link rel="icon"[^>]*href="([^"]+)"/) || [])[1] + '"'
           ];
           for (const item of homeChecks) {
