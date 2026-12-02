@@ -45,3 +45,8 @@ Use **Print / PDF** to create a readable workspace summary. In the print dialog,
 ## Development
 
 The workspace is a self-contained HTML page. The landing page is the GitHub Pages entry point
+
+
+## Visual credits
+
+The landing page background uses a photo by [Mohammed Kara on Unsplash](https://unsplash.com/photos/dark-gradient-background-with-red-and-black-tones-Uqkdpahs-ew), used under the [Unsplash License](https://unsplash.com/license)
