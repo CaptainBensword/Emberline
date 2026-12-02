@@ -31,7 +31,7 @@ jobs:
             'id="board-color-hex"',
             'function boardResizeHit',
             'function saveBoardText',
-            "ctx.fillStyle='#ffffff';ctx.fillRect(0,0,720,460)"
+            "ctx.fillStyle='#ffffff';ctx.fillRect(0,0,720,460)",
             'id="board-undo"',
             'id="board-redo"',
             'board-palette',
