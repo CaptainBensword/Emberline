@@ -4,9 +4,11 @@ Emberline is a visual workspace for turning projects into connected Spaces and P
 
 ## Open Emberline
 
-[Launch Emberline](https://captainbensword.github.io/Emberline/)
+[Visit the landing page](https://captainbensword.github.io/Emberline/)
 
-You can also download `index.html` and open it in a modern browser. No installation or account is required
+[Open the workspace](https://captainbensword.github.io/Emberline/workspace.html)
+
+The landing page opens the workspace in a new tab. No installation or account is required
 
 ## Spaces and the map
 
@@ -14,11 +16,11 @@ Each Space has a visual map where you can place, move, connect, and search Piece
 
 Pieces include ideas, tasks, checklists, notes, milestones, features, characters, locations, whiteboards, assets, and links
 
-Spaces use a named palette: Ember, Rose Clay, Honey, Moss, Sea Glass, Bluebell, Lilac, and Slate
+Spaces use a named palette: Ember, Rose Clay, Honey, Moss, Sea Glass, Bluebell, Lilac, and Slate. Each Space can also use one of three visual styles
 
 ## Whiteboards
 
-Create a Whiteboard Piece, select it on the map, then choose **Open whiteboard** in the side panel. It opens as a blank white canvas. The editor includes:
+Create a Whiteboard Piece, select it on the map, then choose **Open whiteboard** in the side panel. The editor includes:
 
 - Select and move marks
 - Pen, marker, and eraser
@@ -42,4 +44,4 @@ Use **Print / PDF** to create a readable workspace summary. In the print dialog,
 
 ## Development
 
-The application is a single self-contained HTML page and is designed to work with GitHub Pages
+The workspace is a self-contained HTML page. The landing page is the GitHub Pages entry point
