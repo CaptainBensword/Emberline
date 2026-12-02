@@ -43,7 +43,7 @@ jobs:
             'Start interactive tutorial',
             'Read the guide',
             'function finishGuide()',
-            'tutorialActive&&!['+'\'INPUT\',\'TEXTAREA\',\'SELECT\'].includes(document.activeElement.tagName)',
+            "tutorialActive&&!(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))",
             'function replayTutorial()',
             'tutorialReplay=true',
             "e.key==='Backspace'"
