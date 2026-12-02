@@ -107,6 +107,22 @@ jobs:
           const scripts = [...html.matchAll(/<script(?:\s+[^>]*)?>([\s\S]*?)<\/script>/g)];
           if (scripts.length !== 1) throw new Error('Expected one self-contained application script');
           fs.writeFileSync('/tmp/emberline.js', scripts[0][1]);
+          if (html.includes('EMBERLINE&nbsp; / &nbsp;YOUR SPACES') || html.includes('crumb-muted') || html.includes('crumb-sep')) {
+            throw new Error('Repeated slash breadcrumb remains in workspace');
+          }
+          if (!html.includes('id="page-crumb"') || !html.includes("$('page-crumb').hidden=which==='home'")) {
+            throw new Error('Workspace page title should be shown only where needed');
+          }
+          if (html.includes('<h2>Your spaces</h2>') || !html.includes('<h2>Your projects</h2>')) {
+            throw new Error('Projects section should not repeat the Spaces page title');
+          }
+          if (home.includes('01 / SPACE') || home.includes('02 / PIECES') || home.includes('03 / CONNECTIONS')) {
+            throw new Error('Slash-style landing page labels remain');
+          }
+          if (!home.includes('.hero-copy{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;') ||
+              !home.includes('.preview-wrap{position:absolute;z-index:0;')) {
+            throw new Error('Landing page hero should use centered copy over the background illustration');
+          }
           const homeChecks = [
             '<title>Emberline — A visual workspace</title>',
             'id="inside"',
