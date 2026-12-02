@@ -119,20 +119,24 @@ jobs:
           if (home.includes('01 / SPACE') || home.includes('02 / PIECES') || home.includes('03 / CONNECTIONS')) {
             throw new Error('Slash-style landing page labels remain');
           }
-          if (!home.includes('.hero-copy{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;') ||
-              !home.includes('.preview-wrap{position:absolute;z-index:0;')) {
-            throw new Error('Landing page hero should use centered copy over the background illustration');
+          if (home.includes('preview-piece') || home.includes('Bring the whole') || home.includes('A workspace for projects')) {
+            throw new Error('Old mockup cards or project-manager-first hero copy remain');
+          }
+          if (!home.includes('.hero{') || !home.includes('.brand-lockup') || !home.includes('.enter-button:hover')) {
+            throw new Error('New centered Emberline hero or button styling is missing');
           }
           const homeChecks = [
-            '<title>Emberline — A visual workspace</title>',
-            'id="inside"',
-            'id="pieces"',
-            'id="local"',
-            'Cast Emberline',
-            'Saved in this browser, on this device',
-            'Your work stays on this device',
-            'prefers-reduced-motion:reduce',
+            '<title>Emberline</title>',
+            '<h1>Emberline</h1>',
+            'class="enter-button"',
+            'href="workspace.html" target="_blank" rel="noopener"',
+            'photo-1767247609304-e2742e30671a',
+            'id="hero-content"',
+            'window.addEventListener(\'scroll\',requestHeroUpdate',
             'new IntersectionObserver',
+            'prefers-reduced-motion:reduce',
+            'Not every idea starts as a project',
+            'class="story-words"',
             'src="' + (home.match(/<link rel="icon"[^>]*href="([^"]+)"/) || [])[1] + '"'
           ];
           for (const item of homeChecks) {
@@ -143,7 +147,7 @@ jobs:
           if (!appIcon || !homeIcon || appIcon[1] !== homeIcon[1]) throw new Error('Landing page must reuse the workspace favicon');
           if (!home.includes('<img src="' + homeIcon[1] + '"')) throw new Error('Landing page brand must use the exact favicon artwork');
           const launchLinks = [...home.matchAll(/<a\b[^>]*href="workspace\.html"[^>]*>/g)].map(m => m[0]);
-          if (launchLinks.length < 3) throw new Error('Expected multiple workspace entry points');
+          if (launchLinks.length < 2) throw new Error('Expected multiple workspace entry points');
           for (const tag of launchLinks) {
             if (!tag.includes('target="_blank"') || !tag.includes('rel="noopener"')) {
               throw new Error('Every workspace entry point must open in a new tab safely');
