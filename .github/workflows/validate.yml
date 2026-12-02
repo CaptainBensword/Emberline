@@ -65,7 +65,14 @@ jobs:
             'function showEdgeContextMenu',
             'data-edge-action="unlink"',
             'Connect and unlink',
-            'Unlink connection'
+            'Unlink connection',
+            "line.addEventListener('contextmenu',edgeContext)",
+            "hit.addEventListener('contextmenu',edgeContext)",
+            'svg.append(line,hit)',
+            "e.target.closest('.node,.edge-hit,.edge-line,.canvas-controls",
+            'Math.abs(dx)/190>=Math.abs(dy)/108',
+            'x1=a.x;y1=a.y+54;x2=b.x+190',
+            'x1=a.x+95;y1=a.y+108;x2=b.x+95;y2=b.y'
           ];
           for (const item of interactionChecks) {
             if (!html.includes(item)) throw new Error('Missing map interaction or guide update: ' + item);
