@@ -83,7 +83,10 @@ jobs:
             'Click a highlighted line to unlink it',
             'Choose connection to unlink',
             'Unlink mode is active — click a highlighted line on the map',
-            'Cancel unlink'
+            'Cancel unlink',
+            'cancelUnlinkMode(false);hideCanvasMenu();hidePieceContextMenu();activeId=id',
+            'if(unlinkMode)cancelUnlinkMode(false);connectMode=true;connectSource=id',
+            "if(unlinkMode)cancelUnlinkMode();document.querySelectorAll('.modal-backdrop.show')"
           ];
           for (const item of interactionChecks) {
             if (!html.includes(item)) throw new Error('Missing map interaction or guide update: ' + item);
