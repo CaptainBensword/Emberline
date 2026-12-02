@@ -229,16 +229,33 @@ body.first-run-active #project-modal [data-close],body.first-run-active #node-mo
 @media(max-width:760px){.board-color-input-row{grid-template-columns:1fr}.board-color-studio{padding:7px}#board-custom-color{width:100%}.board-color-studio p{display:none}}
 
 /* Piece context menu */
-#piece-context-menu{position:fixed;z-index:1200;min-width:205px;padding:7px;background:rgba(29,27,29,.97);border:1px solid rgba(255,255,255,.11);border-radius:13px;box-shadow:0 16px 48px rgba(0,0,0,.38),0 2px 8px rgba(0,0,0,.2);backdrop-filter:blur(18px);color:#f5eeee;display:none}
-#piece-context-menu.open{display:block;animation:pieceMenuIn .13s ease-out}
-@keyframes pieceMenuIn{from{opacity:0;transform:translateY(4px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-#piece-context-menu .piece-menu-heading{padding:7px 10px 8px;color:#a99fa1;font:700 9px/1.3 var(--sans);letter-spacing:1.35px;text-transform:uppercase;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#piece-context-menu button{width:100%;display:flex;align-items:center;gap:10px;border:0;border-radius:8px;background:transparent;color:#f1e9e9;padding:9px 10px;text-align:left;font:500 12px/1.2 var(--sans);cursor:pointer;transition:background .13s,color .13s}
-#piece-context-menu button:hover,#piece-context-menu button:focus-visible{outline:0;background:rgba(201,75,82,.17);color:#fff}
-#piece-context-menu button svg{width:15px;height:15px;stroke:#c9bfc0;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#piece-context-menu button.danger{color:#f18b8e}
-#piece-context-menu button.danger svg{stroke:#f18b8e}
-#piece-context-menu .piece-menu-divider{height:1px;background:rgba(255,255,255,.09);margin:5px 4px}
+#piece-context-menu{position:fixed;z-index:1200;width:260px;padding:9px;display:none;overflow:hidden;color:var(--ink);background:linear-gradient(152deg,rgba(42,39,42,.985),rgba(25,24,27,.99));border:1px solid #ffffff17;border-radius:15px;box-shadow:0 22px 58px #0009,0 4px 14px #0006,inset 0 1px #ffffff0a;backdrop-filter:blur(22px) saturate(135%);transform-origin:var(--piece-menu-origin-x,50%) var(--piece-menu-origin-y,12px)}
+#piece-context-menu:before{content:"";position:absolute;top:0;left:18px;right:18px;height:1px;background:linear-gradient(90deg,transparent,#e4787caa,transparent);pointer-events:none}
+#piece-context-menu.open{display:block;animation:pieceMenuEnter .22s cubic-bezier(.16,1,.3,1) both}
+@keyframes pieceMenuEnter{0%{opacity:0;transform:translateY(8px) scale(.94);filter:blur(3px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+#piece-context-menu .piece-menu-top{padding:6px 8px 11px}
+#piece-context-menu .piece-menu-kicker{display:flex;align-items:center;gap:7px;color:#a69c9e;font:700 8px/1.2 var(--mono);letter-spacing:1.2px;text-transform:uppercase}
+#piece-context-menu .piece-menu-kicker:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--red2);box-shadow:0 0 10px #e4787c88}
+#piece-context-menu .piece-menu-type{margin-left:auto;padding:3px 6px;border:1px solid #c94b5245;border-radius:5px;background:#c94b5214;color:#e68b8e;font:700 8px/1 var(--mono);letter-spacing:.55px;max-width:105px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#piece-context-menu .piece-menu-heading{margin-top:7px;color:#f4eeeb;font:650 13px/1.3 var(--sans);letter-spacing:-.2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#piece-context-menu button{position:relative;width:100%;min-height:45px;display:flex;align-items:center;gap:10px;padding:6px 8px;border:1px solid transparent;border-radius:10px;background:transparent;color:#eee8e5;text-align:left;cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .16s cubic-bezier(.2,.8,.2,1),color .16s ease}
+#piece-context-menu button:hover,#piece-context-menu button:focus-visible{outline:0;border-color:#c94b5230;background:linear-gradient(100deg,#c94b5226,#c94b520b 72%,transparent);color:#fff;transform:translateX(2px)}
+#piece-context-menu button:active{transform:translateX(2px) scale(.985)}
+#piece-context-menu .piece-menu-icon{width:30px;height:30px;display:grid;place-items:center;flex:none;border:1px solid #ffffff0d;border-radius:9px;background:linear-gradient(145deg,#ffffff0b,#ffffff03);transition:background .16s,border-color .16s,box-shadow .16s}
+#piece-context-menu button:hover .piece-menu-icon,#piece-context-menu button:focus-visible .piece-menu-icon{border-color:#c94b5245;background:linear-gradient(145deg,#c94b5230,#c94b520d);box-shadow:0 0 15px #c94b5218}
+#piece-context-menu .piece-menu-icon svg{width:15px;height:15px;stroke:#c9bfc0;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:stroke .16s}
+#piece-context-menu button:hover .piece-menu-icon svg,#piece-context-menu button:focus-visible .piece-menu-icon svg{stroke:#f1a0a2}
+#piece-context-menu .piece-menu-copy{min-width:0;display:flex;flex-direction:column;gap:3px}
+#piece-context-menu .piece-menu-copy strong{font:600 11px/1.15 var(--sans);letter-spacing:.05px}
+#piece-context-menu .piece-menu-copy small{color:#938a8b;font:400 9px/1.2 var(--sans);white-space:nowrap;transition:color .16s}
+#piece-context-menu button:hover .piece-menu-copy small{color:#c2b4b4}
+#piece-context-menu .piece-menu-divider{height:1px;background:linear-gradient(90deg,transparent,#ffffff17 12%,#ffffff17 88%,transparent);margin:5px 5px}
+#piece-context-menu button.danger{color:#e6a0a0}
+#piece-context-menu button.danger .piece-menu-icon{background:#c94b5210;border-color:#c94b5220}
+#piece-context-menu button.danger .piece-menu-icon svg{stroke:#dd888c}
+#piece-context-menu button.danger:hover,#piece-context-menu button.danger:focus-visible{border-color:#d95d6235;background:linear-gradient(100deg,#c94b5230,#c94b5210 72%,transparent);color:#ffd9d9}
+#piece-context-menu button.danger:hover .piece-menu-icon{background:#c94b5228;box-shadow:0 0 16px #c94b5220}
+@media(prefers-reduced-motion:reduce){#piece-context-menu.open{animation:none}#piece-context-menu button,#piece-context-menu .piece-menu-icon,#piece-context-menu .piece-menu-icon svg{transition:none}}
 
 </style>
 </head>
@@ -381,7 +398,7 @@ function transform(){const canvas=$('canvas');if(canvas){canvas.scrollLeft=0;can
 const pieceContextMenu=document.createElement('div');
 pieceContextMenu.id='piece-context-menu';
 pieceContextMenu.setAttribute('role','menu');
-pieceContextMenu.innerHTML='<div class="piece-menu-heading" id="piece-menu-heading">PIECE ACTIONS</div><button type="button" data-piece-action="edit" role="menuitem"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg><span>Edit details</span></button><button type="button" data-piece-action="type" role="menuitem"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m17 15 3 3 3-3"/></svg><span>Change Piece type</span></button><button type="button" data-piece-action="duplicate" role="menuitem"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>Duplicate Piece</span></button><div class="piece-menu-divider"></div><button type="button" class="danger" data-piece-action="delete" role="menuitem"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 10v6m4-6v6"/></svg><span>Delete Piece</span></button>';
+pieceContextMenu.innerHTML='<div class="piece-menu-top"><div class="piece-menu-kicker">PIECE ACTIONS <span class="piece-menu-type" id="piece-menu-type">IDEA</span></div><div class="piece-menu-heading" id="piece-menu-heading">Untitled Piece</div></div><button type="button" data-piece-action="edit" role="menuitem"><span class="piece-menu-icon"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></span><span class="piece-menu-copy"><strong>Edit details</strong><small>Name, notes and fields</small></span></button><button type="button" data-piece-action="type" role="menuitem"><span class="piece-menu-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m17 15 3 3 3-3"/></svg></span><span class="piece-menu-copy"><strong>Change Piece type</strong><small>Switch its category</small></span></button><button type="button" data-piece-action="duplicate" role="menuitem"><span class="piece-menu-icon"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></span><span class="piece-menu-copy"><strong>Duplicate Piece</strong><small>Create a separate copy</small></span></button><div class="piece-menu-divider"></div><button type="button" class="danger" data-piece-action="delete" role="menuitem"><span class="piece-menu-icon"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 10v6m4-6v6"/></svg></span><span class="piece-menu-copy"><strong>Delete Piece</strong><small>Remove it from this Space</small></span></button>';
 document.body.append(pieceContextMenu);
 let contextPieceId=null;
 function hidePieceContextMenu(){pieceContextMenu.classList.remove('open');contextPieceId=null}
@@ -389,13 +406,31 @@ function showPieceContextMenu(e,id){
  if(connectMode||tutorialActive)return;
  const n=space()?.nodes.find(item=>item.id===id);if(!n)return;
  e.preventDefault();e.stopPropagation();contextPieceId=id;
- $('piece-menu-heading').textContent=(n.name||'Untitled Piece').toUpperCase();
+ $('piece-menu-heading').textContent=n.name||'Untitled Piece';
+ $('piece-menu-type').textContent=(TYPES[n.type]?.label||'Piece').toUpperCase();
+ pieceContextMenu.setAttribute('aria-label','Actions for '+(n.name||'Untitled Piece'));
+ pieceContextMenu.classList.remove('open');
+ pieceContextMenu.style.left=e.clientX+'px';pieceContextMenu.style.top=e.clientY+'px';
+ pieceContextMenu.style.setProperty('--piece-menu-origin-x','12px');
+ pieceContextMenu.style.setProperty('--piece-menu-origin-y','12px');
  pieceContextMenu.classList.add('open');
- const menuWidth=220,menuHeight=190;
- const left=Math.max(8,Math.min(window.innerWidth-menuWidth-8,e.clientX));
- const top=Math.max(8,Math.min(window.innerHeight-menuHeight-8,e.clientY));
+ const rect=pieceContextMenu.getBoundingClientRect();
+ const left=Math.max(8,Math.min(window.innerWidth-rect.width-8,e.clientX));
+ const top=Math.max(8,Math.min(window.innerHeight-rect.height-8,e.clientY));
  pieceContextMenu.style.left=left+'px';pieceContextMenu.style.top=top+'px';
+ pieceContextMenu.style.setProperty('--piece-menu-origin-x',Math.max(8,Math.min(rect.width-8,e.clientX-left))+'px');
+ pieceContextMenu.style.setProperty('--piece-menu-origin-y',Math.max(8,Math.min(rect.height-8,e.clientY-top))+'px');
+ requestAnimationFrame(()=>pieceContextMenu.querySelector('[data-piece-action="edit"]')?.focus({preventScroll:true}));
 }
+pieceContextMenu.addEventListener('keydown',e=>{
+ const items=[...pieceContextMenu.querySelectorAll('[data-piece-action]')],index=items.indexOf(document.activeElement);
+ let next=-1;
+ if(e.key==='ArrowDown')next=(index+1)%items.length;
+ else if(e.key==='ArrowUp')next=(index-1+items.length)%items.length;
+ else if(e.key==='Home')next=0;
+ else if(e.key==='End')next=items.length-1;
+ if(next>=0){e.preventDefault();items[next].focus()}
+});
 pieceContextMenu.addEventListener('click',e=>{
  const button=e.target.closest('[data-piece-action]');if(!button||!contextPieceId)return;
  const action=button.dataset.pieceAction,id=contextPieceId,p=space(),n=p?.nodes.find(item=>item.id===id);
