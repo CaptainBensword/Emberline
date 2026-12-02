@@ -85,8 +85,8 @@ jobs:
             'Unlink mode is active — click a highlighted line on the map',
             'Cancel unlink',
             'cancelUnlinkMode(false);hideCanvasMenu();hidePieceContextMenu();activeId=id',
-            'if(unlinkMode)cancelUnlinkMode(false);connectMode=true;connectSource=id',
-            "if(unlinkMode)cancelUnlinkMode();document.querySelectorAll('.modal-backdrop.show')"
+            'function startConnect(id=null){if(unlinkMode)cancelUnlinkMode();connectMode=true;connectSource=id',
+            "hidePieceContextMenu();hideEdgeContextMenu();if(unlinkMode)cancelUnlinkMode();if($('node-modal').classList.contains('show'))"
           ];
           for (const item of interactionChecks) {
             if (!html.includes(item)) throw new Error('Missing map interaction or guide update: ' + item);
