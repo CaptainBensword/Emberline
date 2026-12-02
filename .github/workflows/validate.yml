@@ -107,7 +107,6 @@ jobs:
           const scripts = [...html.matchAll(/<script(?:\s+[^>]*)?>([\s\S]*?)<\/script>/g)];
           if (scripts.length !== 1) throw new Error('Expected one self-contained application script');
           fs.writeFileSync('/tmp/emberline.js', scripts[0][1]);
-          NODE
           const homeChecks = [
             '<title>Emberline — A visual workspace</title>',
             'id="inside"',
@@ -127,15 +126,16 @@ jobs:
           const homeIcon = home.match(/<link rel="icon"[^>]*href="([^"]+)"/);
           if (!appIcon || !homeIcon || appIcon[1] !== homeIcon[1]) throw new Error('Landing page must reuse the workspace favicon');
           if (!home.includes('<img src="' + homeIcon[1] + '"')) throw new Error('Landing page brand must use the exact favicon artwork');
-          const launchLinks = [...home.matchAll(/<a\\b[^>]*href="workspace\\.html"[^>]*>/g)].map(m => m[0]);
+          const launchLinks = [...home.matchAll(/<a\b[^>]*href="workspace\.html"[^>]*>/g)].map(m => m[0]);
           if (launchLinks.length < 3) throw new Error('Expected multiple workspace entry points');
           for (const tag of launchLinks) {
             if (!tag.includes('target="_blank"') || !tag.includes('rel="noopener"')) {
               throw new Error('Every workspace entry point must open in a new tab safely');
             }
           }
-          const homeScripts = [...home.matchAll(/<script(?:\\s+[^>]*)?>([\\s\\S]*?)<\\/script>/g)];
+          const homeScripts = [...home.matchAll(/<script(?:\s+[^>]*)?>([\s\S]*?)<\/script>/g)];
           if (homeScripts.length !== 1) throw new Error('Expected one landing page script');
           fs.writeFileSync('/tmp/emberline-home.js', homeScripts[0][1]);
+          NODE
           node --check /tmp/emberline.js
           node --check /tmp/emberline-home.js
