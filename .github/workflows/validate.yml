@@ -61,38 +61,38 @@ jobs:
             'Click or right-click an empty area',
             'Duplicating starts placement mode',
             'Use Piece search in the Space toolbar',
-            'function removeConnection',
-            'function showEdgeContextMenu',
-            'data-edge-action="unlink"',
+            'function removeConnection(id)',
+            "line.addEventListener('click',edgeClick);hit.addEventListener('click',edgeClick)",
+            'setTimeout(()=>removeConnection(ed.id),220)',
             'Connect and unlink',
             'Unlink connection',
-            "line.addEventListener('contextmenu',edgeContext)",
-            "hit.addEventListener('contextmenu',edgeContext)",
             'svg.append(line,hit)',
             "e.target.closest('.node,.edge-hit,.edge-line,.canvas-controls",
             'Math.abs(dx)/190>=Math.abs(dy)/108',
             'x1=a.x;y1=a.y+54;x2=b.x+190',
             'x1=a.x+95;y1=a.y+108;x2=b.x+95;y2=b.y',
             '.nodes{position:absolute;inset:0;pointer-events:none}.node{position:absolute;pointer-events:auto',
-            'function startUnlinkMode',
-            'function cancelUnlinkMode',
-            'id="unlink-piece-connections"',
-            'line.classList.add(\'unlinking\')',
-            '@keyframes edgeUnlinkFlash',
-            "unlinkMode?'UNLINK MODE':'LINK MODE'",
-            'Click a highlighted line to unlink it',
-            'Choose connection to unlink',
-            'Unlink mode is active — click a highlighted line on the map',
-            'Cancel unlink',
-            'cancelUnlinkMode(false);hideCanvasMenu();hidePieceContextMenu();activeId=id',
-            'function startConnect(id=null){if(unlinkMode)cancelUnlinkMode();connectMode=true;connectSource=id',
-            "hidePieceContextMenu();hideEdgeContextMenu();if(unlinkMode)cancelUnlinkMode();if($('node-modal').classList.contains('show'))"
+            'id="edit-space-button"',
+            'id="space-styles"',
+            'id="space-danger"',
+            'id="confirm-delete-space"',
+            'const SPACE_STYLES=',
+            'data-space-style="paper"',
+            'data-space-style="graphite"',
+            'function deleteSpaceById(id)',
+            'e.target.value.trim()===p.name',
+            'style:selectedSpaceStyle',
+            'p.style=selectedSpaceStyle',
+            "if(action==='edit-space'){openSpaceModal(id);return}"
           ];
           for (const item of interactionChecks) {
             if (!html.includes(item)) throw new Error('Missing map interaction or guide update: ' + item);
           }
           if (html.includes('space-search') || html.includes('visibleSpaces') || html.includes('clear-space-search')) {
             throw new Error('Obsolete Spaces search UI or code remains');
+          }
+          if (html.includes('function startUnlinkMode') || html.includes('function cancelUnlinkMode') || html.includes('edgeContextMenu') || html.includes("line.addEventListener('contextmenu',edgeContext)") || html.includes('id="unlink-piece-connections"')) {
+            throw new Error('Obsolete unlink mode or right-click unlink behavior remains');
           }
           const favicon = html.match(/<link rel="icon"[^>]*href="([^"]+)"/);
           if (favicon && !favicon[1].startsWith('data:image/png;base64,')) throw new Error('Expected embedded PNG favicon data');
